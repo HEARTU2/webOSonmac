@@ -6,8 +6,12 @@ Run the original Palm/HP webOS interface on an Apple Silicon Mac. The guest is a
 vendor SDK emulator image running under QEMU x86 emulation, shown in a native
 macOS window with touch, keyboard, snapshots and package installation.
 
-> **Experimental.** Tested by one person on one Mac. Expect defects, and do not
-> keep anything you care about only inside a guest.
+> **Experimental project: use at your own risk.** This is not a finished or
+> supported product. It was tested by one person on one Mac. Expect defects,
+> crashes and possible data loss, and do not keep anything you care about only
+> inside a guest. webOS is long out of support: do not enter personal accounts or
+> passwords in it. The software is provided as is, without warranty of any kind
+> (see the [licence](LICENSE)).
 
 This is an unofficial preservation project. It is not affiliated with or endorsed
 by HP, Palm, LG or Apple, and those names belong to their owners. **No webOS
@@ -142,7 +146,8 @@ not quarantined, so macOS should open it normally.
 * One device runs at a time. A cold boot takes about 40–55 seconds.
 * Host audio does not work with QEMU 11.1.3.
 
-More: [known issues](KNOWN_ISSUES.md), [security](SECURITY.md),
+More: [changelog](CHANGELOG.md), [opening the app](docs/OPENING.md),
+[known issues](KNOWN_ISSUES.md), [security](SECURITY.md),
 [the native app](docs/NATIVE_APP.md), [gestures and input](docs/GESTURES.md),
 [packages](docs/IPK.md), [architecture](ARCHITECTURE.md).
 

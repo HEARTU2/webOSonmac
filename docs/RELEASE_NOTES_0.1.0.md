@@ -1,12 +1,16 @@
 # webOS on macOS 0.1.0 — experimental release notes
 
 **Status: experimental, first public release.** This is a preservation frontend,
-not a supported product. It was tested by one person on one Apple Silicon Mac.
-Expect defects, and do not keep anything you care about only inside a guest.
+not a finished or supported product. It was tested by one person on one Apple
+Silicon Mac. **Use it at your own risk:** expect defects, crashes and possible
+data loss, and do not keep anything you care about only inside a guest. webOS is
+long out of support, so do not enter personal accounts or passwords in it. The
+software is provided as is, without warranty of any kind (see `LICENSE`).
 
 **Updated 2026-11-30:** the disk image was reissued to add `Read Me First.txt`.
 The app inside and the source archive are unchanged. `SHA256SUMS.txt` has the new
-disk image checksum.
+disk image checksum. See the
+[changelog](https://github.com/HEARTU2/webOSonmac/blob/main/CHANGELOG.md).
 
 ## What it does
 

@@ -165,7 +165,9 @@ the host backend was unavailable. The VM state itself restores correctly
 It is ad-hoc signed; `scripts/install-app.sh` and a local unsigned
 `scripts/make-dmg.sh` exist, but there is no notarization or uninstaller for
 device data, and the first-run setup assistant has not been tested on a fresh
-user account. Do not redistribute proprietary images or patched vendor binaries.
+user account. macOS blocks a downloaded copy the first time; see
+[opening the app](docs/OPENING.md). Do not redistribute proprietary images or
+patched vendor binaries.
 
 ## K-25 CLI touch commands take ownership from a running app
 
@@ -228,3 +230,11 @@ as `/ # >`.
 loading card. `hello-webos` (Mojo) runs on all three versions. The samples' text
 mentions 2.2.4 on every version. On 3.0.5 the Enyo sample opens in the TouchPad's
 phone-sized compatibility card.
+
+## K-31 Network blocking is not verified from inside a 1.4.5 guest
+
+The live test asks the guest to download from the host and expects failure. The
+`wget` in 1.4.5 rejects one of the options used, so the command fails whether or
+not the network is blocked. The 0.1.0 release first reported this check as passed
+for all three versions. The network setting is the same for every version, but do
+not rely on it for 1.4.5 until a working check confirms it.

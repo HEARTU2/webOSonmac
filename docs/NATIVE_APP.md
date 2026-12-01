@@ -129,5 +129,5 @@ enabled.
   was unavailable at save/restore; the VM state itself restores correctly.
 * Quick resume is tied to the exact qcow2 that holds the snapshot. Rebuilding
   the dev overlay discards it; use Quick Save again.
-* The app is not notarized, and its first-run download and setup have not been
-  tested on a fresh user account.
+* The app is not notarized (see [opening the app](OPENING.md)), and its
+  first-run download and setup have not been tested on a fresh user account.
