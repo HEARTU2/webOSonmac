@@ -4,6 +4,10 @@
 not a supported product. It was tested by one person on one Apple Silicon Mac.
 Expect defects, and do not keep anything you care about only inside a guest.
 
+**Updated 2026-11-30:** the disk image was reissued to add `Read Me First.txt`.
+The app inside and the source archive are unchanged. `SHA256SUMS.txt` has the new
+disk image checksum.
+
 ## What it does
 
 Runs the original Palm/HP webOS SDK emulator images under QEMU x86 TCG on Apple
@@ -40,9 +44,10 @@ release or in the disk image.
 
 1. Open `webosonmac-v0.1.0-arm64.dmg`.
 2. Copy **Classic webOS** to Applications.
-3. The app is ad-hoc signed and **not notarized**. A downloaded copy is
-   quarantined by macOS. If you trust the source, allow it under
-   **System Settings → Privacy & Security**.
+3. The app is ad-hoc signed and **not notarized**, so macOS blocks it the first
+   time. If you trust the source, follow
+   [Opening the app the first time](https://github.com/HEARTU2/webOSonmac#opening-the-app-the-first-time),
+   also in `Read Me First.txt` on the disk image.
 4. On first launch, choose **New Device…**. Import an SDK archive you are
    entitled to use, or use the listed community archive for 2.2.4/3.0.5.
 5. The 1.4.5 profile is import-only and also needs the 2.2.4 boot image.
@@ -90,6 +95,8 @@ Checked on 2026-11-30 on the code in this release, on one Apple M2 with macOS
   cold boot, tap, package installation with the guest network blocked, data
   surviving stop and reset, restart, quick save and resume, and a named snapshot.
   These runs drove the app's device code directly.
+  Correction: on 1.4.5 the check that the guest network is blocked did not work,
+  so blocking was not verified from inside a 1.4.5 guest.
 * The app window (mouse, typing, restart, console and quit) was checked on 2.2.4
   with an earlier build the same day.
 

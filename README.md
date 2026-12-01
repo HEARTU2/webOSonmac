@@ -48,6 +48,8 @@ webOS 3.0.5 (TouchPad) and webOS 1.4.5.
 Tested on 2026-11-30 for all three: cold boot, tap, installing a package with the
 guest network blocked, data surviving stop and reset, restart, quick save and
 resume, and a named snapshot. These runs drove the app's device code directly.
+Correction: on 1.4.5 the test that the guest network is blocked did not work, so
+blocking was not verified from inside a 1.4.5 guest.
 In the app window, mouse, typing, restart, the console and quitting with a device
 running were checked on 2.2.4. All on one Apple M2 with macOS 15.8.3, QEMU 11.1.3
 and e2fsprogs 1.47, with automated input.
@@ -60,9 +62,28 @@ buttons, sleep and wake, VoiceOver, and long sessions.
 
 Get the disk image from the [releases page](https://github.com/HEARTU2/webOSonmac/releases),
 compare it with `SHA256SUMS.txt`, and copy **Classic webOS** to Applications.
-You still need the tools below (`brew install qemu python e2fsprogs`). The app is
-not notarized, so macOS refuses to open it at first; if you trust it, allow it
-under **System Settings → Privacy & Security**.
+This version also needs tools installed with [Homebrew](https://brew.sh):
+`brew install qemu python e2fsprogs`.
+
+### Opening the app the first time
+
+This app is not notarized by Apple, so macOS blocks it the first time. Continue
+only if you downloaded it from this repository's releases page.
+
+1. Drag **Classic webOS** to Applications.
+2. Open it. When macOS warns that it cannot verify the app, click **Done**. Do
+   not move it to the Trash.
+3. Open **System Settings → Privacy & Security** and scroll to **Security**.
+4. Beside the message about Classic webOS, click **Open Anyway**. The button
+   stays for about an hour after step 2.
+5. Enter your login password, then confirm that you want to open it.
+
+macOS remembers this; from then on, open the app normally. On macOS 13 or 14 you
+can instead Control-click the app, choose **Open**, then click **Open**.
+
+No **Open Anyway** button? Repeat step 2. Told the app is damaged? Delete it,
+download again and compare the checksum with `SHA256SUMS.txt`. Never turn
+Gatekeeper off. See [Apple's guidance and warning](https://support.apple.com/en-us/102445).
 
 ## Requirements
 
