@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "description": "Classic Palm/HP webOS SDK emulator profiles. Images are proprietary and are neither committed nor redistributed.",
+  "versions": {
+    "1.4.5": {
+      "display_name": "webOS 1.4.5 (Palm Pre class, 320x480)",
+      "priority": "historical",
+      "family": "webos1",
+      "archive_type": "zip",
+      "ova_filename": "SDK 1.4.5.465.vmdk.zip",
+      "ova_sha256": "43ee680bf6859664070143769853574bc52cf980d5392828137ab80c31c55fbe",
+      "ova_size": 164460248,
+      "vmdk": "nova-cust-image-sdk1457.vmdk",
+      "boot_iso": "webOS 2.2.4 (480x800)-disk002.iso",
+      "boot_iso_version": "2.2.4",
+      "screen": {
+        "width": 320,
+        "height": 480,
+        "orientation": "portrait"
+      },
+      "qemu": {
+        "machine": "pc",
+        "cpu": "qemu32",
+        "memory_mb": 512,
+        "smp": 1,
+        "vga_rom": "configs/vgabios/vgabios-stdvga-webos-320x480.bin",
+        "vgamem_mb": 16,
+        "audio": "AC97",
+        "nic": "pcnet",
+        "boot_order": "dc",
+        "usb_tablet": false
+      },
+      "port_forwards": {
+        "5522": 22,
+        "5511": 4411,
+        "5512": 4412,
+        "5858": 5858,
+        "9991": 9991,
+        "5580": 8080
+      },
+      "notes": [
+        "Genuine Palm webOS 1.4.5 SDK emulator disk, preserved by the independent webOS Archive community project.",
+        "Manual import only: this profile has no automated download URL. Supply an archive you are entitled to use; the SHA-256 above is the expected file.",
+        "The archive contains only the bootable data disk; the setup reuses the 2.2.4 SDK GRUB boot ISO as a host-side boot shim.",
+        "Requires VBE mode 0x160 patched to 320x480x32; the original Pre Launcher was verified at 320x480."
+      ]
+    },
+    "2.2.4": {
+      "display_name": "webOS 2.2.4 (HP Pre 3 class, 480x800)",
+      "priority": "highest",
+      "family": "webos2",
+      "ova_url": "https://github.com/webOSArchive/webos-emulator/releases/download/2.2.4/webOS.2.2.4.480x800.ova",
+      "ova_filename": "webOS.2.2.4.480x800.ova",
+      "ova_sha256": "bcd9699163b7529d47c91bbace6939c9569a2781a144f2fb4839c48b87301dc5",
+      "ova_size": 228619776,
+      "vmdk": "webOS 2.2.4 (480x800)-disk001.vmdk",
+      "boot_iso": "webOS 2.2.4 (480x800)-disk002.iso",
+      "screen": {
+        "width": 480,
+        "height": 800,
+        "orientation": "portrait"
+      },
+      "qemu": {
+        "machine": "pc",
+        "cpu": "qemu32",
+        "memory_mb": 512,
+        "smp": 1,
+        "vga_rom": "configs/vgabios/vgabios-stdvga-webos-480x800.bin",
+        "vgamem_mb": 16,
+        "audio": "AC97",
+        "nic": "e1000",
+        "boot_order": "dc",
+        "usb_tablet": true
+      },
+      "port_forwards": {
+        "5522": 22,
+        "5511": 4411,
+        "5512": 4412,
+        "5858": 5858,
+        "9991": 9991,
+        "5580": 8080
+      },
+      "notes": [
+        "Genuine HP webOS 2.2.4 SDK emulator system image, repackaged as an OVA by the independent webOS Archive community project. Not an HP/Palm/LG distribution.",
+        "Requires a patched SeaVGABIOS ROM: the stock QEMU ROM lacks VBE mode 0x160 (480x800x32).",
+        "Kernel 2.6.26, OpenEmbedded userland, upstart, Luna service bus 2.x."
+      ]
+    },
+    "3.0.5": {
+      "display_name": "webOS 3.0.5.676 (HP TouchPad class, 1024x768)",
+      "priority": "high",
+      "family": "webos3",
+      "ova_url": "https://github.com/webOSArchive/webos-emulator/releases/download/3.0.5/webOS.3.0.5.676.Touchpad.ova",
+      "ova_filename": "webOS.3.0.5.676.Touchpad.ova",
+      "ova_sha256": "8bd51ac2595aa4bc319ac7f5afa3615f821b4ac7d5a4f7c2c38b4dc6cf240e38",
+      "ova_size": 230302720,
+      "vmdk": "webOS 3.0.5.676 (Touchpad)-disk001.vmdk",
+      "boot_iso": "webOS 3.0.5.676 (Touchpad)-disk002.iso",
+      "screen": {
+        "width": 1024,
+        "height": 768,
+        "orientation": "landscape"
+      },
+      "qemu": {
+        "machine": "pc",
+        "cpu": "qemu32",
+        "memory_mb": 512,
+        "smp": 1,
+        "vga_rom": "configs/vgabios/vgabios-stdvga-webos-1024x768.bin",
+        "vgamem_mb": 16,
+        "audio": "AC97",
+        "nic": "e1000",
+        "boot_order": "dc",
+        "usb_tablet": true
+      },
+      "port_forwards": {
+        "5522": 22,
+        "5511": 4411,
+        "5512": 4412,
+        "5858": 5858,
+        "9991": 9991,
+        "5580": 8080
+      },
+      "notes": [
+        "Genuine HP webOS 3.0.5.676 TouchPad SDK image repackaged by the independent webOS Archive community project. Not an HP/Palm/LG distribution.",
+        "Also boots with vga=864 (VBE 0x160); the ROM patch is needed here too, with 1024x768x32."
+      ]
+    }
+  }
+}

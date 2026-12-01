@@ -1,0 +1,1471 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 HEARTU2
+# SPDX-License-Identifier: GPL-3.0-only
+"""webos — host CLI for the classic Palm/HP webOS emulator on Apple Silicon.
+
+Commands:
+  list                      show known versions and local state
+  setup <ver>               verify the archive and build working images
+  launch <ver> [--headless] start QEMU (GUI by default, VNC socket when headless)
+  stop <ver>                have the guest save its data, then quit
+  status <ver>              show process/port state
+  screenshot <ver> <file>   capture the guest framebuffer (PNG)
+  key <ver> <key>...        inject key presses (QMP key names)
+  tap <ver> <x> <y>         inject an absolute pointer click (usb-tablet)
+  snapshot <ver> <name>     save a qcow2 internal snapshot (machine stopped)
+  restore <ver> <name>      restore a named snapshot (machine stopped)
+  snapshots <ver>           list snapshots
+  doctor <ver>              boot capture + guest health probe (see scripts/)
+  test                      run the acceptance suite
+
+Everything is driven from configs/versions.json. Images live in images/ and are
+never committed.
+"""
+import argparse
+import contextlib
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import stat
+import struct
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+import zipfile
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CONFIG = os.path.join(ROOT, "configs", "versions.json")
+IMAGES_ORIGINAL = os.path.join(ROOT, "images", "original")
+IMAGES_WORK = os.path.join(ROOT, "images", "work")
+STATE = os.path.join(ROOT, "state")
+LOGS = os.path.join(ROOT, "logs")
+EVIDENCE = os.path.join(ROOT, "evidence")
+# Ports inside the guest. Neither service asks who is connecting, so the host
+# reaches them only through sockets in this user's private runtime folder.
+DEV_PORT = 2323  # developer shell (tcpsvd)
+TOUCH_PORT = 2324  # webos-touchd WTP/1 input
+QUICK_SNAPSHOT = "quickresume"  # shared with the native app's Quick Save/Resume
+
+# WTP/1 protocol (see guest/touchinject.c)
+WTP_MAGIC = b"WTC1"
+WTR_MAGIC = b"WTR1"
+WTP_BATCH, WTP_HELLO, WTP_ABORT, WTP_PING, WTP_TRACE = 1, 2, 3, 4, 5
+EV_DOWN, EV_MOVE, EV_UP, EV_SYN, EV_CANCEL, EV_BENCH = 1, 2, 3, 4, 5, 6
+TRACE_FMT = "<IIIHhhH"   # seq, target_us, actual_us, type, x, y, pad = 20 bytes
+
+
+def die(msg, code=1):
+    print(f"error: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def secure_ipc_base(path=None):
+    """Private, owner-checked rendezvous shared by native and CLI launchers."""
+    path = path or os.path.join("/tmp", f"classic-webos-{os.getuid()}")
+    try:
+        os.mkdir(path, 0o700)
+    except FileExistsError:
+        pass
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        if info.st_uid != os.getuid() or not stat.S_ISDIR(info.st_mode):
+            raise RuntimeError("unsafe IPC directory ownership; launch refused")
+        os.fchmod(fd, 0o700)
+    finally:
+        os.close(fd)
+    return path
+
+
+@contextlib.contextmanager
+def vm_execution_lock():
+    """One project VM across all versions/devices; inherited by the owned child.
+
+    Close, rather than LOCK_UN, so an inherited descriptor keeps the same flock
+    while QEMU runs after this CLI returns (or crashes).
+    """
+    directory = secure_ipc_base()
+    fd = os.open(os.path.join(directory, "vm.lock"), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        info = os.fstat(fd)
+        if info.st_uid != os.getuid() or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise RuntimeError("unsafe VM lock file; launch refused")
+        os.fchmod(fd, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            die("another Classic webOS VM or launcher is active; stop it before starting a device")
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def load_config():
+    with open(CONFIG) as f:
+        return json.load(f)
+
+
+def version_cfg(ver):
+    cfg = load_config()["versions"]
+    if ver not in cfg:
+        die(f"unknown version '{ver}'; known: {', '.join(cfg)}")
+    return cfg[ver]
+
+
+def paths(ver):
+    cfg = version_cfg(ver)
+    tag = ver.replace(".", "")
+    # Match ProjectPaths.ipcDirectory in the native app. Keep Darwin Unix paths
+    # short even when the device root lives under Application Support/Devices/UUID.
+    digest = hashlib.sha256(os.path.normpath(ROOT).encode()).hexdigest()[:16]
+    ipc = os.path.join("/tmp", f"classic-webos-{os.getuid()}", digest)
+    return {
+        "ova": os.path.join(IMAGES_ORIGINAL, cfg["ova_filename"]),
+        "extract": os.path.join(IMAGES_WORK, f"extract-{tag}"),
+        "base": os.path.join(IMAGES_WORK, f"webos{tag}-base.qcow2"),
+        "disk": os.path.join(IMAGES_WORK, f"webos{tag}.qcow2"),
+        "pid": os.path.join(STATE, f"webos{tag}.pid"),
+        "qmp": os.path.join(ipc, f"webos{tag}.qmp"),
+        "touch": os.path.join(ipc, f"webos{tag}.touch"),
+        "shell": os.path.join(ipc, f"webos{tag}.shell"),
+        "display": os.path.join(ipc, f"webos{tag}.rfb"),
+        "legacy_qmp": os.path.join(STATE, f"webos{tag}.qmp"),
+        "log": os.path.join(LOGS, f"webos{tag}.log"),
+    }
+
+
+def boot_iso_path(ver, cfg):
+    """Boot ISO path; older profiles may reuse another SDK's GRUB ISO."""
+    source_version = cfg.get("boot_iso_version", ver)
+    tag = source_version.replace(".", "")
+    return os.path.join(IMAGES_WORK, f"extract-{tag}", cfg["boot_iso"])
+
+
+def _safe_member_path(dest, name):
+    target = os.path.realpath(os.path.join(dest, name))
+    root = os.path.realpath(dest)
+    if os.path.commonpath([root, target]) != root:
+        raise RuntimeError(f"archive member escapes destination: {name}")
+    return target
+
+
+def safe_extract(archive, dest, archive_type="tar"):
+    os.makedirs(dest, exist_ok=True)
+    if archive_type == "zip":
+        with zipfile.ZipFile(archive) as zf:
+            for member in zf.infolist():
+                _safe_member_path(dest, member.filename)
+                mode = (member.external_attr >> 16) & 0o170000
+                if mode == 0o120000:
+                    raise RuntimeError(f"symlink not allowed in image archive: {member.filename}")
+            zf.extractall(dest)
+        return
+    with tarfile.open(archive) as tf:
+        for member in tf.getmembers():
+            _safe_member_path(dest, member.name)
+            if not (member.isfile() or member.isdir()):
+                raise RuntimeError(f"non-file member not allowed in image archive: {member.name}")
+        tf.extractall(dest)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def human(n):
+    for unit in ("B", "KiB", "MiB", "GiB"):
+        if n < 1024 or unit == "GiB":
+            return f"{n:.1f} {unit}" if unit != "B" else f"{n} B"
+        n /= 1024
+
+
+# --------------------------------------------------------------------------
+# QMP
+# --------------------------------------------------------------------------
+class QMP:
+    def __init__(self, path, timeout=10):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(timeout)
+        self.sock.connect(path)
+        self.f = self.sock.makefile("rwb")
+        self._read()  # greeting
+        self.cmd("qmp_capabilities")
+
+    def _read(self):
+        line = self.f.readline()
+        if not line:
+            raise RuntimeError("QMP connection closed")
+        return json.loads(line)
+
+    def cmd(self, name, **args):
+        msg = {"execute": name}
+        if args:
+            msg["arguments"] = args
+        self.f.write(json.dumps(msg).encode() + b"\n")
+        self.f.flush()
+        while True:
+            r = self._read()
+            if "return" in r or "error" in r:
+                return r
+
+    def hmp(self, line):
+        return self.cmd("human-monitor-command", **{"command-line": line})
+
+    def close(self):
+        try:
+            self.f.close()
+            self.sock.close()
+        except OSError:
+            pass
+
+
+def quick_meta_path(ver):
+    return os.path.join(STATE, f"webos{ver.replace('.', '')}-{QUICK_SNAPSHOT}.json")
+
+
+def ensure_vga_rom(ver):
+    cfg = version_cfg(ver)
+    rom = os.path.join(ROOT, cfg["qemu"]["vga_rom"])
+    if os.path.exists(rom):
+        return rom
+    print(f"generating missing VGA ROM for {ver} ...")
+    subprocess.run([os.path.join(ROOT, "scripts", "build-vgabios.sh")], check=True)
+    if not os.path.exists(rom):
+        die(f"VGA ROM generator did not produce {rom}")
+    return rom
+
+
+def _qemu_version():
+    try:
+        line = subprocess.check_output(["qemu-system-i386", "--version"], text=True).splitlines()[0]
+        return line.strip()
+    except (OSError, subprocess.SubprocessError, IndexError):
+        return "unknown"
+
+
+def _running_disk(ver):
+    try:
+        q = qmp_for(ver)
+        reply = q.cmd("query-block")
+        q.close()
+        for device in reply.get("return", []):
+            inserted = device.get("inserted") or {}
+            path = inserted.get("file")
+            if path:
+                return os.path.realpath(path)
+    except Exception:  # noqa: BLE001 - metadata is best-effort while running
+        pass
+    return None
+
+
+def _profile_signature(cfg):
+    return json.dumps({"qemu": cfg["qemu"], "screen": cfg["screen"]}, sort_keys=True)
+
+
+def write_quick_metadata(ver):
+    cfg = version_cfg(ver)
+    tag = ver.replace(".", "")
+    stamp = os.path.join(IMAGES_WORK, f"webos{tag}-devshell.qcow2.buildstamp")
+    rom = os.path.join(ROOT, cfg["qemu"]["vga_rom"])
+    meta = {
+        "schema": 1,
+        "snapshot": QUICK_SNAPSHOT,
+        "version": ver,
+        "qemu_version": _qemu_version(),
+        "qemu_binary": os.path.realpath(shutil.which("qemu-system-i386") or ""),
+        "screen": [cfg["screen"]["width"], cfg["screen"]["height"]],
+        "profile_signature": _profile_signature(cfg),
+        "disk_path": _running_disk(ver),
+        "vga_rom_sha256": sha256_file(rom) if os.path.exists(rom) else None,
+        "overlay_buildstamp_ns": os.stat(stamp).st_mtime_ns if os.path.exists(stamp) else None,
+        "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+    os.makedirs(STATE, exist_ok=True)
+    tmp = quick_meta_path(ver) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(meta, f, indent=1)
+    os.replace(tmp, quick_meta_path(ver))
+    return meta
+
+
+def validate_quick_metadata(ver):
+    path = quick_meta_path(ver)
+    if not os.path.exists(path):
+        die(f"quick-resume metadata missing for {ver}; run ./webos quick-save {ver} again "
+            "or cold boot with ./webos devshell " + ver)
+    try:
+        with open(path) as f:
+            meta = json.load(f)
+    except (OSError, ValueError) as e:
+        die(f"quick-resume metadata unreadable ({e}); cold boot with ./webos devshell {ver}")
+    cfg = version_cfg(ver)
+    tag = ver.replace(".", "")
+    stamp = os.path.join(IMAGES_WORK, f"webos{tag}-devshell.qcow2.buildstamp")
+    rom = os.path.join(ROOT, cfg["qemu"]["vga_rom"])
+    dev_disk = os.path.realpath(os.path.join(IMAGES_WORK, f"webos{tag}-devshell.qcow2"))
+    current = {
+        "qemu_version": _qemu_version(),
+        "qemu_binary": os.path.realpath(shutil.which("qemu-system-i386") or ""),
+        "screen": [cfg["screen"]["width"], cfg["screen"]["height"]],
+        "profile_signature": _profile_signature(cfg),
+        "disk_path": dev_disk,
+        "vga_rom_sha256": sha256_file(rom) if os.path.exists(rom) else None,
+        "overlay_buildstamp_ns": os.stat(stamp).st_mtime_ns if os.path.exists(stamp) else None,
+    }
+    changed = [k for k, v in current.items() if meta.get(k) != v]
+    if changed:
+        die("quick-resume snapshot is incompatible with the current "
+            f"{ver} environment (changed: {', '.join(changed)}). "
+            f"Cold boot with ./webos devshell {ver}, or use --force only after "
+            "verifying the snapshot is safe.")
+    return meta
+
+
+def qmp_for(ver):
+    p = paths(ver)
+    # Existing pre-migration CLI VMs may still own their original state socket.
+    # Never move/unlink that socket merely to issue status/input/stop commands.
+    path = p["qmp"] if os.path.exists(p["qmp"]) else p["legacy_qmp"]
+    if not os.path.exists(path):
+        die(f"no QMP socket for {ver}; is it running? (./webos launch {ver})")
+    return QMP(path)
+
+
+def pid_of(ver):
+    p = paths(ver)["pid"]
+    try:
+        pid = int(open(p).read().strip())
+    except (OSError, ValueError):
+        return None
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return None
+    # A stale pid file can survive a hard kill and the OS may later reuse the
+    # number. Verify that the process is actually this profile's QEMU before
+    # returning it; callers may terminate it.
+    try:
+        command = subprocess.check_output(
+            ["ps", "-p", str(pid), "-o", "command="], text=True).strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if (not re.search(r"(?:^|\s)-name\s+webos-" + re.escape(ver) + r"(?:\s|$)", command)
+            or "qemu-system-i386" not in command
+            or "-pidfile " + paths(ver)["pid"] not in command):
+        return None
+    return pid
+
+
+# --------------------------------------------------------------------------
+# setup
+# --------------------------------------------------------------------------
+@contextlib.contextmanager
+def installed_whole(path):
+    """Yield a temporary name beside `path`; move it into place only if the work
+    succeeds, so an interrupted step never leaves a partial file under `path`."""
+    partial = f"{path}.partial-{os.getpid()}"
+    try:
+        yield partial
+        with open(partial, "rb") as written:
+            os.fsync(written.fileno())
+        os.replace(partial, path)
+    finally:
+        if os.path.exists(partial):
+            os.unlink(partial)
+
+
+def download(url, dest, sha256):
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    print(f"downloading {url}")
+
+    def hook(blocks, bs, total):
+        if total > 0:
+            pct = min(100, blocks * bs * 100 // total)
+            print(f"\r  {pct:3d}%  {human(blocks * bs)} / {human(total)}", end="")
+
+    with installed_whole(dest) as partial:
+        urllib.request.urlretrieve(url, partial, reporthook=hook)
+        print()
+        got = sha256_file(partial)
+        if got != sha256:
+            die(f"checksum mismatch in download; nothing was installed\n"
+                f"expected {sha256}\ngot      {got}")
+
+
+def cmd_setup(args):
+    cfg = version_cfg(args.version)
+    p = paths(args.version)
+    if pid_of(args.version):
+        die("stop this device before running setup")
+    os.makedirs(IMAGES_ORIGINAL, exist_ok=True)
+    os.makedirs(IMAGES_WORK, exist_ok=True)
+
+    if not os.path.exists(p["ova"]):
+        url = cfg.get("ova_url")
+        if not url:
+            die(f"no automated download for webOS {args.version}.\n"
+                f"Place an archive you are entitled to use at:\n  {p['ova']}\n"
+                f"Expected SHA-256: {cfg['ova_sha256']}\n"
+                f"Then run ./webos setup {args.version} again.")
+        download(url, p["ova"], cfg["ova_sha256"])
+    else:
+        print(f"OVA present: {p['ova']}")
+
+    print("verifying SHA-256 ...")
+    got = sha256_file(p["ova"])
+    if got != cfg["ova_sha256"]:
+        die(f"checksum mismatch\nexpected {cfg['ova_sha256']}\ngot      {got}")
+    print(f"  OK {got}")
+
+    if os.path.isdir(p["extract"]):
+        shutil.rmtree(p["extract"])
+    safe_extract(p["ova"], p["extract"], cfg.get("archive_type", "tar"))
+    print(f"extracted to {p['extract']}")
+
+    vmdk = os.path.join(p["extract"], cfg["vmdk"])
+    if not os.path.exists(vmdk):
+        die(f"missing {vmdk}")
+
+    boot_iso = boot_iso_path(args.version, cfg)
+    if not os.path.exists(boot_iso):
+        source_version = cfg.get("boot_iso_version", args.version)
+        die(f"missing boot ISO {boot_iso}; run ./webos setup {source_version} first")
+    ensure_vga_rom(args.version)
+
+    if not os.path.exists(p["base"]):
+        with installed_whole(p["base"]) as partial:
+            subprocess.run(["qemu-img", "convert", "-O", "qcow2", vmdk, partial],
+                           check=True)
+    print(f"base image: {p['base']}")
+
+    if not os.path.exists(p["disk"]):
+        with installed_whole(p["disk"]) as partial:
+            subprocess.run(["cp", p["base"], partial], check=True)
+        print(f"working image: {p['disk']} (fresh copy)")
+    else:
+        print(f"working image already exists: {p['disk']} (left untouched)")
+
+    print("\nsetup complete. next: ./webos launch", args.version)
+
+
+# --------------------------------------------------------------------------
+# launch / stop
+# --------------------------------------------------------------------------
+def build_qemu_cmd(ver, headless=False, extra=(), disk=None, dev=False, audio="coreaudio",
+                   loadvm=None, offline=True, host_forwards=False, vnc_tcp=False):
+    cfg = version_cfg(ver)
+    q = cfg["qemu"]
+    p = paths(ver)
+    rom = os.path.join(ROOT, q["vga_rom"])
+    if not os.path.exists(rom):
+        die(f"missing patched VGA ROM {rom}; run scripts/build-vgabios.sh")
+    disk = disk or p["disk"]
+    if not os.path.exists(disk):
+        die(f"no working image for {ver}; run ./webos setup {ver}")
+    boot_iso = boot_iso_path(ver, cfg)
+    if not os.path.exists(boot_iso):
+        source_version = cfg.get("boot_iso_version", ver)
+        die(f"missing boot ISO {boot_iso}; run ./webos setup {source_version}")
+
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    os.makedirs(LOGS, mode=0o700, exist_ok=True)
+    os.chmod(STATE, 0o700)
+    os.chmod(LOGS, 0o700)
+    secure_ipc_base()
+    secure_ipc_base(os.path.dirname(p["qmp"]))
+    # A socket left by an earlier run would stop QEMU from creating its own.
+    for f in (p["qmp"], p["touch"], p["shell"], p["pid"]):
+        try:
+            os.unlink(f)
+        except OSError:
+            pass
+
+    net_parts = ["user", "id=net0"]
+    if offline:
+        # Blocks guest-initiated traffic (including the guest-side package
+        # download channel). Host forwards and touch remain available.
+        net_parts.append("restrict=on")
+    if dev:
+        for channel, guest in (("touch", TOUCH_PORT), ("shell", DEV_PORT)):
+            net_parts.append(f"hostfwd=unix:{p[channel].replace(chr(44), chr(44)*2)}-:{guest}")
+    if host_forwards:
+        net_parts += [f"hostfwd=tcp:127.0.0.1:{host}-:{guest}"
+                      for host, guest in cfg["port_forwards"].items()]
+    netdev = ",".join(net_parts)
+
+    cmd = [
+        "qemu-system-i386",
+        "-name", f"webos-{ver}",
+        "-M", q["machine"],
+        "-cpu", q["cpu"],
+        "-m", str(q["memory_mb"]),
+        "-smp", str(q["smp"]),
+        "-rtc", "base=localtime",
+        "-drive", f"file={disk.replace(chr(44), chr(44)*2)},if=ide,format=qcow2,index=0,cache=writeback",
+        "-drive", f"file={boot_iso.replace(chr(44), chr(44)*2)},media=cdrom,format=raw,index=2",
+        "-boot", f"order={q['boot_order']}",
+        # -vga std keeps QEMU's primary-display path identical to a stock build;
+        # -global overrides only the option ROM, so SeaBIOS boots our patched
+        # SeaVGABIOS (checksum-correct) that exposes VBE mode 0x160 = 480x800x32.
+        "-vga", "std",
+        "-global", f"VGA.romfile={rom}",
+    ]
+    if q.get("usb_tablet", True):
+        cmd += ["-usb", "-device", "usb-tablet,id=webos-tablet"]
+    cmd += [
+        "-audiodev", (f"wav,id=snd0,path={os.path.join(LOGS, 'audio-' + ver + '.wav')}"
+                      if audio == "wav" else
+                      "none,id=snd0" if audio == "none" else "coreaudio,id=snd0"),
+        "-device", f"{q['audio']},audiodev=snd0",
+        "-netdev", netdev,
+        "-device", f"{q['nic']},netdev=net0",
+        "-qmp", f"unix:{p['qmp']},server,nowait",
+        "-pidfile", p["pid"],
+    ]
+    if headless:
+        # The display has no password. TCP is only for a viewer that needs it.
+        vnc = "127.0.0.1:1" if vnc_tcp else f"unix:{p['display'].replace(chr(44), chr(44)*2)}"
+        cmd += ["-display", "none", "-vnc", vnc]
+    else:
+        cmd += ["-display", "cocoa,show-cursor=on"]
+    if loadvm:
+        # Restore a QEMU internal snapshot (qcow2 VM state) at startup.
+        cmd += ["-loadvm", loadvm]
+    cmd += list(extra)
+    return cmd
+
+
+def cmd_launch(args):
+    with vm_execution_lock() as lock_fd:
+        return _cmd_launch_locked(args, lock_fd)
+
+
+def _cmd_launch_locked(args, lock_fd):
+    if pid_of(args.version):
+        die(f"{args.version} is already running (pid {pid_of(args.version)})")
+    disk = None
+    if getattr(args, "dev", False):
+        tag = args.version.replace(".", "")
+        disk = os.path.join(IMAGES_WORK, f"webos{tag}-devshell.qcow2")
+        if getattr(args, "loadvm", None):
+            # Never rebuild the overlay when resuming: the snapshot lives in
+            # this exact qcow2, and a rebuilt disk would not contain it.
+            if not os.path.exists(disk):
+                die(f"missing dev overlay {disk}; cannot resume the snapshot")
+        elif devshell_needs_build(disk):
+            env = dict(os.environ, WEBOS_VERSION=args.version)
+            subprocess.run([os.path.join(ROOT, "scripts", "make-devshell-image.sh"), disk],
+                           check=True, env=env)
+    cmd = build_qemu_cmd(args.version, headless=args.headless, disk=disk,
+                         dev=getattr(args, "dev", False),
+                         audio=getattr(args, "audio", "coreaudio"),
+                         loadvm=getattr(args, "loadvm", None),
+                         offline=not getattr(args, "online", False),
+                         host_forwards=getattr(args, "host_forwards", False),
+                         vnc_tcp=getattr(args, "vnc_tcp", False))
+    log = open(paths(args.version)["log"], "ab")
+    log.write(("\n=== launch %s ===\n" % time.strftime("%Y-%m-%d %H:%M:%S")).encode())
+    log.flush()
+    previous_umask = os.umask(0o077)
+    try:
+        proc = subprocess.Popen(cmd, stdout=log, stderr=log, start_new_session=True,
+                                stdin=lock_fd, pass_fds=(lock_fd,))
+    finally:
+        os.umask(previous_umask)
+    with open(paths(args.version)["pid"], "w") as f:
+        f.write(str(proc.pid))
+    print(f"launched {args.version}, pid {proc.pid}")
+    print(f"  log: {paths(args.version)['log']}")
+    if args.headless:
+        where = ("127.0.0.1:5901, no password" if getattr(args, "vnc_tcp", False)
+                 else paths(args.version)["display"])
+        print(f"  vnc: {where}  (screendump: ./webos screenshot)")
+    print(f"  stop: ./webos stop {args.version}")
+    if args.wait:
+        print("waiting for QMP socket ...")
+        ready = False
+        for _ in range(100):
+            if proc.poll() is not None:
+                break
+            if os.path.exists(paths(args.version)["qmp"]):
+                print("  QMP ready")
+                ready = True
+                break
+            time.sleep(0.2)
+        if not ready:
+            if proc.poll() is None:
+                proc.terminate()  # only the child started by this invocation
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    die(f"QEMU pid {proc.pid} did not become ready or terminate; "
+                        "ownership record retained for recovery")
+            try:
+                os.unlink(paths(args.version)["pid"])
+            except OSError:
+                pass
+            tail = ""
+            try:
+                tail = "\n".join(open(paths(args.version)["log"], errors="replace").read().splitlines()[-20:])
+            except OSError:
+                pass
+            die(f"QEMU did not become ready (exit {proc.poll()}); recent log:\n{tail}")
+
+
+# webOS ignores the power button, so its kernel is asked to save its data with
+# Alt+SysRq: sync, then remount read-only. (keys, at least, quiet for, at most)
+# in seconds; the app sends the same steps (Emulator.flushSteps).
+FLUSH_STEPS = ((("alt", "sysrq", "s"), 1.0, 1.0, 5.0),
+               (("alt", "sysrq", "u"), 2.0, 1.5, 10.0))
+
+
+def flush_guest(q):
+    """Have the guest save its data. False if that could not be confirmed.
+
+    The guest sends no acknowledgement, so completion is judged from its writes.
+    """
+    def ask(name, **arguments):
+        reply = q.cmd(name, **arguments)
+        if "error" in reply:
+            raise RuntimeError(f"{name}: {reply['error']}")
+        return reply["return"]
+
+    def written():
+        return sum(d.get("stats", {}).get("wr_bytes", 0) for d in ask("query-blockstats"))
+
+    settled = True
+    for keys, at_least, quiet, at_most in FLUSH_STEPS:
+        total = written()
+        ask("send-key", keys=[{"type": "qcode", "data": key} for key in keys])
+        began = changed = time.monotonic()
+        while True:
+            time.sleep(min(0.1, quiet))
+            latest = written()
+            now = time.monotonic()
+            if latest != total:
+                total, changed = latest, now
+            if now - began >= at_least and now - changed >= quiet:
+                break
+            if now - began >= at_most:
+                settled = False
+                break
+    return settled
+
+
+def cmd_stop(args):
+    ver = args.version
+    pid = pid_of(ver)
+    if not pid:
+        print(f"{ver} is not running")
+        return
+    try:
+        q = qmp_for(ver)
+        print("saving guest data ...")
+        try:
+            saved = flush_guest(q)
+        except (OSError, RuntimeError, KeyError) as e:
+            saved = False
+            print(f"guest data request failed: {e}")
+        if not saved:
+            print("warning: could not confirm that the guest saved its data; "
+                  "recent changes may be lost")
+        q.cmd("quit")
+    except Exception as e:  # noqa: BLE001 - best effort shutdown
+        print(f"QMP unavailable ({e}); terminating pid {pid}")
+        try:
+            os.kill(pid, 15)
+        except OSError:
+            pass
+    # Do not remove the pidfile or report completion while QEMU is still
+    # flushing a snapshot/disk. A following quick-resume would race the lock.
+    for _ in range(50):
+        if not pid_of(ver):
+            break
+        time.sleep(0.1)
+    if pid_of(ver):
+        print(f"QEMU pid {pid} did not exit; sending SIGTERM")
+        try:
+            os.kill(pid, 15)
+        except OSError:
+            pass
+        for _ in range(30):
+            if not pid_of(ver):
+                break
+            time.sleep(0.1)
+    if pid_of(ver):
+        die(f"QEMU pid {pid} is still running; ownership record retained")
+    for f in (paths(ver)["pid"],):
+        try:
+            os.unlink(f)
+        except OSError:
+            pass
+
+
+def cmd_status(args):
+    ver = args.version
+    pid = pid_of(ver)
+    print(f"version: {ver}")
+    print(f"running: {'yes (pid %d)' % pid if pid else 'no'}")
+    p = paths(ver)
+    for k in ("ova", "base", "disk"):
+        path = p[k]
+        if os.path.exists(path):
+            print(f"{k:7s}: {human(os.path.getsize(path))}  {path}")
+        else:
+            print(f"{k:7s}: missing")
+
+
+# --------------------------------------------------------------------------
+# capture / input
+# --------------------------------------------------------------------------
+def ppm_to_png(ppm_path, png_path):
+    """Convert a QEMU P6 PPM to PNG with zlib only (no Pillow dependency)."""
+    import struct
+    import zlib
+    data = open(ppm_path, "rb").read()
+    parts = data.split(b"\n", 3)
+    if parts[0] != b"P6":
+        die("unexpected screendump format")
+    w, h = map(int, parts[1].split())
+    pix = parts[3]
+    raw = b"".join(b"\x00" + pix[y * w * 3:(y + 1) * w * 3] for y in range(h))
+
+    def chunk(tag, body):
+        c = tag + body
+        return struct.pack(">I", len(body)) + c + struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
+
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(raw, 9))
+           + chunk(b"IEND", b""))
+    open(png_path, "wb").write(png)
+    return w, h
+
+
+def cmd_screenshot(args):
+    out = args.file
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    ppm = out + ".ppm"
+    q = qmp_for(args.version)
+    r = q.cmd("screendump", filename=os.path.abspath(ppm))
+    q.close()
+    if "error" in r:
+        die(f"screendump failed: {r['error']}")
+    w, h = ppm_to_png(ppm, out)
+    os.unlink(ppm)
+    print(f"{out} ({w}x{h})")
+
+
+def cmd_key(args):
+    q = qmp_for(args.version)
+    for key in args.keys:
+        q.cmd("send-key", keys=[{"type": "qcode", "data": key}])
+        time.sleep(0.05)
+    q.close()
+    print(f"sent {len(args.keys)} key(s)")
+
+
+# --------------------------------------------------------------------------
+# dedicated touch transport (WTP/1, guest port 2324 behind a private socket)
+# --------------------------------------------------------------------------
+class TouchError(RuntimeError):
+    pass
+
+
+class TouchSocket:
+    """Persistent client for webos-touchd's ordered, timed input batches."""
+
+    def __init__(self, path, timeout=8.0):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(timeout)
+        try:
+            self.sock.connect(path)
+        except OSError:
+            self.sock.close()
+            raise
+        self.buf = b""
+
+    def close(self):
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def _send(self, kind, payload=b"", count=0):
+        self.sock.sendall(struct.pack("<IHH", 0x31435457, kind, count) + payload)
+
+    def _recv(self, n):
+        while len(self.buf) < n:
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise TouchError("touch socket closed")
+            self.buf += chunk
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def _status(self):
+        magic, status = struct.unpack("<Ii", self._recv(8))
+        if magic != 0x31525457:
+            raise TouchError("bad reply magic from touch daemon")
+        if status < 0:
+            raise TouchError(f"touch daemon rejected request ({status})")
+        return status
+
+    def hello(self):
+        self._send(WTP_HELLO)
+        magic, status, ver, w, h, flags = struct.unpack("<IiiIII", self._recv(24))
+        if magic != 0x31525457 or status < 0:
+            raise TouchError("touch daemon hello failed")
+        return {"version": ver, "width": w, "height": h, "flags": flags}
+
+    def ping(self, token=0):
+        self._send(WTP_PING)
+        magic, status, echo = struct.unpack("<Iii", self._recv(12))
+        if magic != 0x31525457:
+            raise TouchError("bad ping reply")
+        return echo
+
+    def abort(self):
+        self._send(WTP_ABORT)
+        self._status()
+
+    def batch(self, events):
+        """events: iterable of (dt_us, type, x, y); ordered, non-negative dt."""
+        evs = list(events)
+        payload = b"".join(struct.pack("<IHhhH", int(dt), int(typ), int(x), int(y), 0)
+                           for dt, typ, x, y in evs)
+        self._send(WTP_BATCH, payload, len(evs))
+        self._status()
+
+    def trace(self):
+        self._send(WTP_TRACE)
+        magic, status, count, dropped, head = struct.unpack("<IiiII", self._recv(20))
+        if magic != 0x31525457 or status < 0:
+            raise TouchError("trace request failed")
+        recs = []
+        raw = self._recv(count * struct.calcsize(TRACE_FMT))
+        for i in range(count):
+            seq, target, actual, typ, x, y, _pad = struct.unpack_from(
+                TRACE_FMT, raw, i * struct.calcsize(TRACE_FMT))
+            recs.append({"seq": seq, "target_us": target, "actual_us": actual,
+                         "type": typ, "x": x, "y": y})
+        return {"count": count, "dropped": dropped, "head": head, "records": recs}
+
+
+def open_touch(ver, timeout=3.0):
+    """Return a connected TouchSocket, or None if the dev overlay is absent."""
+    if not pid_of(ver):
+        return None
+    try:
+        return TouchSocket(paths(ver)["touch"], timeout=timeout)
+    except (OSError, TouchError):
+        return None
+
+
+def wtp_events(abs_events):
+    """Convert [(abs_us, type, x, y)] to WTP deltas (first dt is from batch start)."""
+    out = []
+    prev = 0
+    for t, typ, x, y in abs_events:
+        out.append((max(0, int(t) - prev), typ, x, y))
+        prev = int(t)
+    return out
+
+
+def sample_times(steps, hz, start_ms, end_gap=True, up_gap_ms=None):
+    """Absolute sample offsets in microseconds for a steady-rate gesture."""
+    step_us = 1e6 / float(hz)
+    t0 = start_ms * 1000.0
+    times = [round(t0 + i * step_us) for i in range(1, steps + 1)]
+    if up_gap_ms is None:
+        up_gap_ms = step_us / 1000.0
+    return times, round(times[-1] + up_gap_ms * 1000.0)
+
+
+def build_gesture(x1, y1, x2, y2, steps=24, hz=60.0, hold_ms=20.0,
+                  up_gap_ms=None):
+    """Synthetic linear gesture with exact timestamps and a guaranteed release."""
+    times, up_t = sample_times(steps, hz, hold_ms, up_gap_ms=up_gap_ms)
+    evs = [(0, EV_DOWN, x1, y1)]
+    for i, t in enumerate(times, start=1):
+        x = x1 + round((x2 - x1) * i / steps)
+        y = y1 + round((y2 - y1) * i / steps)
+        evs.append((t, EV_MOVE, x, y))
+    evs.append((up_t, EV_UP, x2, y2))
+    return wtp_events(evs)
+
+
+def run_gesture(ver, events, quiet=False):
+    """Deliver a batch over the dedicated socket; fall back to the dev shell."""
+    sock = open_touch(ver)
+    if sock:
+        try:
+            sock.batch(events)
+            if not quiet:
+                print(f"  transport: touch socket (WTP/1, {len(events)} events)")
+            return "socket"
+        except (OSError, TouchError) as e:
+            if not quiet:
+                print(f"  socket failed ({e}); falling back to dev shell")
+        finally:
+            sock.close()
+    # fallback: build a shell script from the same ordered events
+    lines = []
+    last = 0
+    for dt, typ, x, y in events:
+        wait = dt / 1e6
+        if wait > 0:
+            lines.append(f"sleep {wait:.3f}")
+        if typ == EV_DOWN:
+            lines.append(f"echo 'down {x} {y}' > /tmp/touch.fifo")
+        elif typ == EV_MOVE:
+            lines.append(f"echo 'move {x} {y}' > /tmp/touch.fifo")
+        elif typ == EV_UP:
+            lines.append("echo 'up' > /tmp/touch.fifo")
+    lines.append("exit")
+    subprocess.run(["nc", "-w", "25", "-U", paths(ver)["shell"]],
+                   input=("\n".join(lines) + "\n").encode(),
+                   capture_output=True, timeout=30)
+    if not quiet:
+        print("  transport: dev shell fallback")
+    return "shell"
+
+
+def touch_cmd(ver, line, timeout=8):
+    """Send one pointer command to webos-touchd through the dev shell."""
+    if not pid_of(ver):
+        die(f"{ver} is not running; start it with ./webos devshell {ver}")
+    payload = f"echo '{line}' > /tmp/touch.fifo\nexit\n"
+    try:
+        out = subprocess.run(["nc", "-w", str(timeout), "-U", paths(ver)["shell"]],
+                             input=payload.encode(), capture_output=True,
+                             timeout=timeout + 2).stdout.decode(errors="replace")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        die(f"cannot reach the guest pointer channel: {e}")
+    if "can't create" in out or "not found" in out:
+        die(f"guest pointer channel error: {out.strip()}")
+
+
+def cmd_tap(args):
+    if open_touch(args.version) is None:
+        touch_cmd(args.version, f"tap {args.x} {args.y}")
+        print(f"tapped ({args.x},{args.y}) [dev shell]")
+        return
+    events = wtp_events([(0, EV_DOWN, args.x, args.y),
+                         (args.hold * 1000, EV_UP, args.x, args.y)])
+    run_gesture(args.version, events)
+    print(f"tapped ({args.x},{args.y})")
+
+
+def cmd_swipe(args):
+    ev = build_gesture(args.x1, args.y1, args.x2, args.y2,
+                       steps=args.steps, hz=args.hz, hold_ms=args.hold)
+    run_gesture(args.version, ev)
+    dur = (args.steps / args.hz) * 1000
+    print(f"swiped ({args.x1},{args.y1}) -> ({args.x2},{args.y2}) "
+          f"{args.steps} samples @ {args.hz:g} Hz (~{dur:.0f} ms)")
+
+
+def cmd_drag(args):
+    ev = build_gesture(args.x1, args.y1, args.x2, args.y2,
+                       steps=args.steps, hz=args.hz, hold_ms=args.hold)
+    run_gesture(args.version, ev)
+    print(f"dragged ({args.x1},{args.y1}) -> ({args.x2},{args.y2}) "
+          f"{args.steps} samples @ {args.hz:g} Hz, held {args.hold:g} ms")
+
+
+def cmd_flick(args):
+    hz = args.steps * 1000.0 / max(1, args.ms)
+    ev = build_gesture(args.x1, args.y1, args.x2, args.y2,
+                       steps=args.steps, hz=hz, hold_ms=args.hold,
+                       up_gap_ms=args.gap)
+    run_gesture(args.version, ev)
+    print(f"flicked ({args.x1},{args.y1}) -> ({args.x2},{args.y2}) "
+          f"in {args.ms} ms ({args.steps} samples, {hz:.0f} Hz)")
+
+
+def cmd_touch(args):
+    # A single CLI invocation cannot hold the socket open, so the persistent
+    # down/move/up primitives keep using the FIFO.  Complete gestures use the
+    # low-latency socket above.
+    if args.action == "down":
+        touch_cmd(args.version, f"down {args.x} {args.y}")
+    elif args.action == "move":
+        touch_cmd(args.version, f"move {args.x} {args.y}")
+    else:
+        touch_cmd(args.version, "up")
+    print(f"touch {args.action}" + (f" ({args.x},{args.y})" if args.action != "up" else ""))
+
+
+def cmd_touch_info(args):
+    sock = open_touch(args.version, timeout=5.0)
+    if not sock:
+        die(f"no touch socket at {paths(args.version)['touch']}; "
+            f"is {args.version} running the dev overlay? (./webos devshell {args.version})")
+    try:
+        info = sock.hello()
+        t0 = time.monotonic()
+        sock.ping()
+        rtt = (time.monotonic() - t0) * 1000
+        print(f"touch daemon: WTP/1, {info['width']}x{info['height']}, "
+              f"flags=0x{info['flags']:x}, ping {rtt:.2f} ms")
+    finally:
+        sock.close()
+
+
+def cmd_touch_trace(args):
+    sock = open_touch(args.version, timeout=8.0)
+    if not sock:
+        die(f"no touch socket at {paths(args.version)['touch']}")
+    try:
+        tr = sock.trace()
+    finally:
+        sock.close()
+    out = args.file
+    if out:
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        with open(out, "w") as f:
+            json.dump({"count": tr["count"], "dropped": tr["dropped"],
+                       "head": tr["head"], "records": tr["records"]}, f, indent=1)
+        print(f"{out}: {tr['count']} records")
+    else:
+        for r in tr["records"][-20:]:
+            print(f"{r['seq']:6d} type={r['type']} ({r['x']},{r['y']}) "
+                  f"target={r['target_us']} actual={r['actual_us']}")
+    if tr["records"]:
+        base = tr["records"][0]["actual_us"]
+        lat = [r["actual_us"] - r["target_us"] for r in tr["records"]]
+        print(f"latency vs schedule: min {min(lat)} us, max {max(lat)} us, "
+              f"mean {sum(lat)/len(lat):.1f} us (n={len(lat)})")
+
+
+def cmd_touch_bench(args):
+    sock = open_touch(args.version, timeout=15.0)
+    if not sock:
+        die(f"no touch socket at {paths(args.version)['touch']}")
+    rows = []
+    try:
+        info = sock.hello()
+        for hz in args.rates:
+            evs = [(0 if i == 0 else round(1e6 / hz), EV_BENCH, 0, 0)
+                   for i in range(args.samples)]
+            before = sock.trace()
+            last_seq = max((r["seq"] for r in before["records"]), default=0)
+            t0 = time.monotonic()
+            sock.batch(evs)
+            wall = (time.monotonic() - t0) * 1000
+            after = sock.trace()
+            recs = [r for r in after["records"] if r["seq"] > last_seq]
+            if len(recs) >= 2:
+                q = [r["actual_us"] for r in recs]
+                intervals = [q[i + 1] - q[i] for i in range(len(q) - 1)]
+                lats = [r["actual_us"] - r["target_us"] for r in recs]
+                rows.append({
+                    "requested_hz": hz,
+                    "achieved_hz": round((len(q) - 1) / ((q[-1] - q[0]) / 1e6), 1)
+                                   if q[-1] > q[0] else 0,
+                    "interval_mean_us": round(sum(intervals) / len(intervals), 1),
+                    "interval_max_dev_us": max(abs(x - 1e6 / hz) for x in intervals),
+                    "sched_latency_mean_us": round(sum(lats) / len(lats), 1),
+                    "sched_latency_max_us": max(lats),
+                    "wall_ms": round(wall, 1),
+                    "events": len(q),
+                })
+    finally:
+        sock.close()
+    print(f"touch scheduler benchmark ({info['width']}x{info['height']}, "
+          f"{args.samples} bench events/rate)")
+    print(f"{'requested':>9} {'achieved':>9} {'mean int':>9} {'max dev':>8} "
+          f"{'lat mean':>9} {'lat max':>8}")
+    for r in rows:
+        print(f"{r['requested_hz']:>9} {r['achieved_hz']:>9} "
+              f"{r['interval_mean_us']:>9} {r['interval_max_dev_us']:>8} "
+              f"{r['sched_latency_mean_us']:>9} {r['sched_latency_max_us']:>8}")
+    if args.file:
+        os.makedirs(os.path.dirname(os.path.abspath(args.file)), exist_ok=True)
+        with open(args.file, "w") as f:
+            json.dump({"screen": [info["width"], info["height"]], "rows": rows}, f, indent=1)
+        print(f"wrote {args.file}")
+
+
+# --------------------------------------------------------------------------
+# snapshots
+# --------------------------------------------------------------------------
+def guest_exec(ver, script, timeout=25):
+    """Run shell lines inside a dev image and return the output."""
+    if not pid_of(ver):
+        die(f"{ver} is not running; start it with ./webos launch {ver} --dev")
+    payload = "\n".join(script) + "\necho __DONE__\n"
+    out = subprocess.run(["nc", "-U", paths(ver)["shell"]], input=payload.encode(),
+                         capture_output=True, timeout=timeout).stdout.decode(errors="replace")
+    return out.replace("\r", "")
+
+
+def devshell_needs_build(disk):
+    if not os.path.exists(disk):
+        return True
+    stamp = disk + ".buildstamp"
+    if not os.path.exists(stamp):
+        print("warning: unversioned existing device preserved; automatic rebuild disabled", file=sys.stderr)
+        return False
+    built = os.path.getmtime(stamp)
+    sources = [os.path.join(ROOT, "guest", "touchinject.c"),
+               os.path.join(ROOT, "guest", "touchshim.c"),
+               os.path.join(ROOT, "guest", "build", "touchinject"),
+               os.path.join(ROOT, "guest", "build", "libwebos_touchshim.so"),
+               os.path.join(ROOT, "scripts", "make-devshell-image.sh")]
+    if any(os.path.exists(f) and os.path.getmtime(f) > built for f in sources):
+        print("warning: compatibility tooling changed; preserving existing device and snapshots. "
+              "Build an updated image at a NEW path to test migration.", file=sys.stderr)
+    return False
+
+
+def cmd_devshell(args):
+    """Build (if needed) and launch the developer image with the TCP shell."""
+    if pid_of(args.version):
+        die(f"{args.version} is already running; stop it before rebuilding/launching")
+    ns = argparse.Namespace(version=args.version, headless=True, wait=True, dev=True,
+                            loadvm=args.loadvm, audio="coreaudio",
+                            online=getattr(args, "online", False))
+    cmd_launch(ns)
+    print(f"  shell: ./webos shell {args.version}   (root inside the guest)")
+    print("  note:  the dev image is an overlay copy; the pristine image is untouched")
+
+
+def cmd_shell(args):
+    if not pid_of(args.version):
+        die(f"{args.version} is not running")
+    os.execvp("nc", ["nc", "-U", paths(args.version)["shell"]])
+
+
+def cmd_app(args):
+    if args.action == "list":
+        out = guest_exec(args.version, [
+            "for a in /usr/palm/applications/*/appinfo.json; do "
+            "grep -m1 '\"id\"' $a 2>/dev/null | sed 's/.*: *\"//;s/\".*//'; done | sort -u | head -60"])
+        print(out)
+    elif args.action == "launch":
+        if not args.id:
+            die("app launch needs an application id (see ./webos app list)")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,200}", args.id):
+            die("application id must contain only ASCII letters, digits, dot, underscore or hyphen")
+        out = guest_exec(args.version, [
+            "luna-send -n 1 palm://com.palm.applicationManager/launch "
+            f"'{{\"id\":\"{args.id}\"}}'"])
+        print(out)
+
+
+def overlay_disk(ver):
+    return os.path.join(IMAGES_WORK, f"webos{ver.replace('.', '')}-devshell.qcow2")
+
+
+def snapshot_disk(ver, working=False):
+    """The disk offline snapshot commands act on.
+
+    The app and `devshell` run the developer overlay when there is one. The plain
+    working disk, which `launch` runs, is chosen with --working.
+    """
+    disk = overlay_disk(ver)
+    if working or not os.path.exists(disk):
+        disk = paths(ver)["disk"]
+    if not os.path.exists(disk):
+        die(f"no disk image for {ver}; run ./webos setup {ver}")
+    print(f"disk: {disk}")
+    return disk
+
+
+def cmd_snapshot(args):
+    validate_snapshot_name(args.name)
+    if pid_of(args.version):
+        die("stop the guest before creating an offline snapshot, or use live-save")
+    disk = snapshot_disk(args.version, args.working)
+    subprocess.run(["qemu-img", "snapshot", "-c", args.name, disk], check=True)
+    print(f"snapshot '{args.name}' created")
+
+
+def validate_snapshot_name(name):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", name):
+        die("snapshot name must be 1-64 ASCII letters, digits, underscores or hyphens")
+
+
+def checked_hmp(reply, operation):
+    # QMP successfully dispatching HMP does not imply the HMP operation worked.
+    # savevm/loadvm report monitor errors as a normal QMP string return value.
+    if reply.get("error") or str(reply.get("return", "")).strip():
+        die(f"{operation} failed: {reply.get('error') or reply.get('return')}")
+
+
+def cmd_live_save(args):
+    validate_snapshot_name(args.name)
+    q = qmp_for(args.version)
+    out = q.hmp(f"savevm {args.name}")
+    q.close()
+    checked_hmp(out, "savevm")
+    print(f"live snapshot '{args.name}' saved")
+
+
+def cmd_live_load(args):
+    validate_snapshot_name(args.name)
+    if args.name == QUICK_SNAPSHOT:
+        validate_quick_metadata(args.version)
+    q = qmp_for(args.version)
+    out = q.hmp(f"loadvm {args.name}")
+    q.close()
+    checked_hmp(out, "loadvm")
+    print(f"live snapshot '{args.name}' restored")
+
+
+def cmd_live_list(args):
+    q = qmp_for(args.version)
+    out = q.hmp("info snapshots")
+    q.close()
+    print(out.get("return", ""))
+
+
+def cmd_resume(args):
+    """Cold-launch QEMU with -loadvm, i.e. restore a saved VM state at boot."""
+    validate_snapshot_name(args.name)
+    if pid_of(args.version):
+        die(f"{args.version} is already running; stop it before resuming a snapshot")
+    tag = args.version.replace(".", "")
+    disk = os.path.join(IMAGES_WORK, f"webos{tag}-devshell.qcow2")
+    if args.dev and not os.path.exists(disk):
+        die(f"missing dev overlay {disk}; run ./webos devshell {args.version} once")
+    ns = argparse.Namespace(version=args.version, headless=args.headless,
+                            wait=True, dev=args.dev, audio=args.audio,
+                            loadvm=args.name, online=getattr(args, "online", False))
+    t0 = time.time()
+    cmd_launch(ns)
+    print(f"resume requested after {time.time() - t0:.2f} s (QEMU may still be restoring)")
+
+
+def cmd_quick_save(args):
+    # quick-resume starts the developer overlay, so a snapshot saved on any other
+    # disk could never be resumed. Check before saving anything.
+    if _running_disk(args.version) != os.path.realpath(overlay_disk(args.version)):
+        die(f"quick-save needs a machine started with ./webos devshell {args.version}; "
+            "nothing was saved")
+    cmd_live_save(argparse.Namespace(version=args.version, name=QUICK_SNAPSHOT))
+    meta = write_quick_metadata(args.version)
+    print(f"quick snapshot metadata written: {quick_meta_path(args.version)}")
+    print(f"  qemu: {meta['qemu_version']}")
+
+
+def cmd_quick_resume(args):
+    if not getattr(args, "force", False):
+        validate_quick_metadata(args.version)
+    else:
+        print("warning: snapshot compatibility checks bypassed (--force)")
+    cmd_resume(argparse.Namespace(version=args.version, name=QUICK_SNAPSHOT,
+                                  headless=args.headless, dev=True,
+                                  audio="coreaudio",
+                                  online=getattr(args, "online", False)))
+
+
+def cmd_restore(args):
+    validate_snapshot_name(args.name)
+    if pid_of(args.version):
+        die("stop the guest before restoring a snapshot")
+    disk = snapshot_disk(args.version, args.working)
+    subprocess.run(["qemu-img", "snapshot", "-a", args.name, disk], check=True)
+    print(f"snapshot '{args.name}' restored")
+
+
+def cmd_snapshots(args):
+    disk = snapshot_disk(args.version, args.working)
+    sys.stdout.flush()
+    subprocess.run(["qemu-img", "snapshot", "-l", disk])
+
+
+# --------------------------------------------------------------------------
+# list / doctor / test
+# --------------------------------------------------------------------------
+def cmd_list(args):
+    cfg = load_config()["versions"]
+    print(f"{'version':8s} {'screen':10s} {'OVA':10s} {'working disk':14s} name")
+    for ver, c in cfg.items():
+        p = paths(ver)
+        ova = "present" if os.path.exists(p["ova"]) else "missing"
+        disk = human(os.path.getsize(p["disk"])) if os.path.exists(p["disk"]) else "-"
+        screen = f"{c['screen']['width']}x{c['screen']['height']}"
+        print(f"{ver:8s} {screen:10s} {ova:10s} {disk:14s} {c['display_name']}")
+    print("\nlegend: the archive must be present in images/original to run setup")
+
+
+def cmd_doctor(args):
+    raise SystemExit(subprocess.run([os.path.join(ROOT, "tests", "doctor.sh"), args.version]).returncode)
+
+
+def cmd_test(args):
+    raise SystemExit(subprocess.run([os.path.join(ROOT, "tests", "run.sh")]).returncode)
+
+
+def add_network_options(parser):
+    """The guest is an abandoned operating system, so it starts without a network."""
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--online", action="store_true",
+                        help="let the guest open network connections")
+    choice.add_argument("--offline", action="store_true",
+                        help="the default: block connections made by the guest "
+                             "(touch and host forwards still work)")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="webos", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("list").set_defaults(func=cmd_list)
+
+    s = sub.add_parser("setup"); s.add_argument("version"); s.set_defaults(func=cmd_setup)
+
+    s = sub.add_parser("launch"); s.add_argument("version")
+    s.add_argument("--headless", action="store_true")
+    s.add_argument("--vnc-tcp", action="store_true",
+                   help="with --headless, serve the display on 127.0.0.1:5901 with no password "
+                        "instead of a private socket")
+    s.add_argument("--wait", action="store_true")
+    s.add_argument("--dev", action="store_true",
+                   help="boot the developer overlay image (touch input and a root shell)")
+    s.add_argument("--audio", choices=["coreaudio", "wav", "none"], default="coreaudio",
+                   help="host audio backend (wav records to logs/audio-<ver>.wav)")
+    s.add_argument("--loadvm", help="restore a QEMU internal snapshot at startup")
+    add_network_options(s)
+    s.add_argument("--host-forwards", action="store_true",
+                   help="opt in to legacy SDK service forwards on loopback")
+    s.set_defaults(func=cmd_launch)
+
+    s = sub.add_parser("devshell"); s.add_argument("version")
+    s.add_argument("--loadvm", help="restore a QEMU internal snapshot at startup")
+    add_network_options(s)
+    s.set_defaults(func=cmd_devshell)
+    s = sub.add_parser("shell"); s.add_argument("version"); s.set_defaults(func=cmd_shell)
+
+    s = sub.add_parser("app"); s.add_argument("version")
+    s.add_argument("action", choices=["list", "launch"])
+    s.add_argument("id", nargs="?")
+    s.set_defaults(func=cmd_app)
+
+    s = sub.add_parser("stop"); s.add_argument("version")
+    s.set_defaults(func=cmd_stop)
+
+    s = sub.add_parser("status"); s.add_argument("version"); s.set_defaults(func=cmd_status)
+
+    s = sub.add_parser("screenshot"); s.add_argument("version"); s.add_argument("file")
+    s.set_defaults(func=cmd_screenshot)
+
+    s = sub.add_parser("key"); s.add_argument("version"); s.add_argument("keys", nargs="+")
+    s.set_defaults(func=cmd_key)
+
+    s = sub.add_parser("tap"); s.add_argument("version")
+    s.add_argument("x", type=int); s.add_argument("y", type=int)
+    s.add_argument("--hold", type=float, default=90.0,
+                   help="press-to-release time in ms (default 90)")
+    s.set_defaults(func=cmd_tap)
+
+    s = sub.add_parser("swipe"); s.add_argument("version")
+    s.add_argument("x1", type=int); s.add_argument("y1", type=int)
+    s.add_argument("x2", type=int); s.add_argument("y2", type=int)
+    s.add_argument("--steps", type=int, default=24)
+    s.add_argument("--hz", type=float, default=60.0)
+    s.add_argument("--hold", type=float, default=20.0,
+                   help="milliseconds held before sampling starts")
+    s.set_defaults(func=cmd_swipe)
+
+    s = sub.add_parser("drag"); s.add_argument("version")
+    s.add_argument("x1", type=int); s.add_argument("y1", type=int)
+    s.add_argument("x2", type=int); s.add_argument("y2", type=int)
+    s.add_argument("--steps", type=int, default=30)
+    s.add_argument("--hz", type=float, default=60.0)
+    s.add_argument("--hold", type=float, default=120.0)
+    s.set_defaults(func=cmd_drag)
+
+    s = sub.add_parser("flick"); s.add_argument("version")
+    s.add_argument("x1", type=int); s.add_argument("y1", type=int)
+    s.add_argument("x2", type=int); s.add_argument("y2", type=int)
+    s.add_argument("--ms", type=int, default=110, help="total flick duration")
+    s.add_argument("--steps", type=int, default=8)
+    s.add_argument("--hold", type=float, default=20.0)
+    s.add_argument("--gap", type=float, default=8.0,
+                   help="milliseconds between last move and release")
+    s.set_defaults(func=cmd_flick)
+
+    s = sub.add_parser("touch"); s.add_argument("version")
+    s.add_argument("action", choices=["down", "move", "up"])
+    s.add_argument("x", type=int, nargs="?", default=0)
+    s.add_argument("y", type=int, nargs="?", default=0)
+    s.set_defaults(func=cmd_touch)
+
+    s = sub.add_parser("touch-info"); s.add_argument("version")
+    s.set_defaults(func=cmd_touch_info)
+
+    s = sub.add_parser("touch-trace"); s.add_argument("version")
+    s.add_argument("file", nargs="?")
+    s.set_defaults(func=cmd_touch_trace)
+
+    s = sub.add_parser("touch-bench"); s.add_argument("version")
+    s.add_argument("--rates", type=int, nargs="+", default=[30, 60, 90, 120, 240])
+    s.add_argument("--samples", type=int, default=120)
+    s.add_argument("--file")
+    s.set_defaults(func=cmd_touch_bench)
+
+    for command, function, named in (("snapshot", cmd_snapshot, True),
+                                     ("restore", cmd_restore, True),
+                                     ("snapshots", cmd_snapshots, False)):
+        s = sub.add_parser(command); s.add_argument("version")
+        if named:
+            s.add_argument("name")
+        s.add_argument("--working", action="store_true",
+                       help="use the plain working disk, not the developer overlay")
+        s.set_defaults(func=function)
+
+    s = sub.add_parser("live-save"); s.add_argument("version"); s.add_argument("name")
+    s.set_defaults(func=cmd_live_save)
+    s = sub.add_parser("live-load"); s.add_argument("version"); s.add_argument("name")
+    s.set_defaults(func=cmd_live_load)
+    s = sub.add_parser("live-snapshots"); s.add_argument("version")
+    s.set_defaults(func=cmd_live_list)
+    s = sub.add_parser("resume"); s.add_argument("version"); s.add_argument("name")
+    s.add_argument("--headless", action="store_true")
+    s.add_argument("--dev", action="store_true", default=True)
+    s.add_argument("--no-dev", dest="dev", action="store_false")
+    s.add_argument("--audio", choices=["coreaudio", "wav", "none"], default="coreaudio")
+    add_network_options(s)
+    s.set_defaults(func=cmd_resume)
+
+    s = sub.add_parser("quick-save"); s.add_argument("version")
+    s.set_defaults(func=cmd_quick_save)
+    s = sub.add_parser("quick-resume"); s.add_argument("version")
+    s.add_argument("--headless", action="store_true")
+    add_network_options(s)
+    s.add_argument("--force", action="store_true",
+                   help="bypass snapshot compatibility metadata checks")
+    s.set_defaults(func=cmd_quick_resume)
+
+    s = sub.add_parser("doctor"); s.add_argument("version"); s.set_defaults(func=cmd_doctor)
+    sub.add_parser("test").set_defaults(func=cmd_test)
+
+    args = ap.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

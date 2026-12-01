@@ -1,0 +1,9 @@
+{
+    "id": "io.github.heartu2.helloenyo",
+    "version": "1.0.0",
+    "vendor": "webOS on Apple Silicon",
+    "type": "web",
+    "main": "index.html",
+    "title": "Hello Enyo",
+    "icon": "icon.png"
+}

@@ -1,0 +1,10 @@
+{
+    "id": "io.github.heartu2.hellowebos",
+    "version": "1.0.0",
+    "vendor": "webOS on Apple Silicon",
+    "type": "web",
+    "main": "index.html",
+    "title": "Hello webOS",
+    "icon": "icon.png",
+    "uiRevision": 2
+}

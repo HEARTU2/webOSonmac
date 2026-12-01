@@ -1,0 +1,35 @@
+# Proprietary OS images and derived binaries are never committed.
+images/original/*
+images/work/*
+!images/original/README.md
+!images/work/README.md
+work/
+logs/
+app/build/
+guest/build/
+*.qcow2
+*.vmdk
+*.ova
+*.iso
+*.img
+*.bin
+*.ppm
+*.raw
+*.log
+!evidence/**/*.log
+*.sock
+*.pid
+*.zip
+*.jar
+evidence/*.ppm
+evidence/raw/
+.DS_Store
+__pycache__/
+third_party/
+state/
+keys/
+research/luna-sysmgr/
+
+# Swift Package Manager
+.build/
+.swiftpm/

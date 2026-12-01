@@ -1,0 +1,820 @@
+==== library
+## library setup
+  configs folder 700
+  configs/versions.json file 644
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+## library operations
+created: ["Alpha", "Beta", "Gamma", "webOS 2.2.4"]
+create unknown version refused: unknown version 9.9
+remove running device refused: Stop this device before changing its storage (PID <n>).
+import: 1 imported
+wrong archive refused: Archive checksum mismatch. Expected <sha>, received <sha>. The archive was not extracted.
+recovery notes: 1
+listed: ["Alpha/2.2.4", "Beta/3.0.5", "Gamma/1.4.5", "Renamed/2.2.4", "Imported webOS 1.4.5/1.4.5"]
+storage is counted: true
+## library result
+Devices
+ <id1>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-480x800.bin file 644
+  device.json file 644 created,id,name,version name=Alpha version=2.2.4
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos224-base.qcow2 link -> <work>/fixture/Sources/images/work/webos224-base.qcow2
+  images/work/webos224-devshell.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos224-devshell.qcow2
+  images/work/webos224-devshell.qcow2.buildstamp file 644
+  images/work/webos224.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos224-base.qcow2
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+ <id2>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-1024x768.bin file 644
+  device.json file 644 created,id,name,version name=Beta version=3.0.5
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos305-base.qcow2 link -> <work>/fixture/Sources/images/work/webos305-base.qcow2
+  images/work/webos305-devshell.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos305-devshell.qcow2
+  images/work/webos305-devshell.qcow2.buildstamp file 644
+  images/work/webos305.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos305-base.qcow2
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+ <id3>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-320x480.bin file 644
+  device.json file 644 created,id,name,version name=Gamma version=1.4.5
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos145-base.qcow2 link -> <work>/fixture/Sources/images/work/webos145-base.qcow2
+  images/work/webos145-devshell.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos145-devshell.qcow2
+  images/work/webos145-devshell.qcow2.buildstamp file 644
+  images/work/webos145.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos145-base.qcow2
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+ <id4>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-320x480.bin file 644
+  device.json file 644 created,id,name,version name=Imported webOS 1.4.5 version=1.4.5
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos145-base.qcow2 link -> <work>/fixture/Sources/images/work/webos145-base.qcow2
+  images/work/webos145-devshell.qcow2 file 644 backing none
+  images/work/webos145-devshell.qcow2.buildstamp file 644
+  images/work/webos145.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos145-base.qcow2
+  logs folder 700
+  migration-provenance.json file 644
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+ <id5>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-480x800.bin file 644
+  device.json file 644 created,id,name,version name=Renamed version=2.2.4
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos224-base.qcow2 link -> <work>/fixture/Sources/images/work/webos224-base.qcow2
+  images/work/webos224-devshell.qcow2 file 644 backing none
+  images/work/webos224-devshell.qcow2.buildstamp file 644
+  images/work/webos224.qcow2 file 644 backing none
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+Removed Devices
+ <id6>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-480x800.bin file 644
+  device.json file 644 created,id,name,version name=webOS 2.2.4 version=2.2.4
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos224-base.qcow2 link -> <work>/fixture/Sources/images/work/webos224-base.qcow2
+  images/work/webos224-devshell.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos224-devshell.qcow2
+  images/work/webos224-devshell.qcow2.buildstamp file 644
+  images/work/webos224.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos224-base.qcow2
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+Reset Backups
+ <id1>-<id7>
+  configs folder 700
+  configs/versions.json file 644
+  configs/vgabios folder 700
+  configs/vgabios/vgabios-stdvga-webos-480x800.bin file 644
+  device.json file 644 created,id,name,version name=Alpha version=2.2.4
+  guest folder 700
+  guest/build folder 700
+  guest/build/libwebos_touchshim.so file 755
+  guest/build/touchinject file 755
+  guest/touchinject.c file 644
+  guest/touchshim.c file 644
+  images folder 700
+  images/original folder 700
+  images/work folder 700
+  images/work/extract-224 link -> <work>/fixture/Sources/images/work/extract-224
+  images/work/extract-305 link -> <work>/fixture/Sources/images/work/extract-305
+  images/work/webos224-base.qcow2 link -> <work>/fixture/Sources/images/work/webos224-base.qcow2
+  images/work/webos224-devshell.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos224-devshell.qcow2
+  images/work/webos224-devshell.qcow2.buildstamp file 644
+  images/work/webos224.qcow2 file 644 backing <work>/fixture/Sources/images/work/webos224-base.qcow2
+  logs folder 700
+  runtime-manifest.json file 644
+  scripts folder 700
+  scripts/build-touchinject.sh file 755
+  scripts/build-vgabios.sh file 755
+  scripts/guest_image.py file 644
+  scripts/make-devshell-image.sh file 755
+  scripts/overlay-guard.py file 644
+  scripts/patch-touchpanel.py file 644
+  scripts/patch-vgabios.py file 644
+  state folder 700
+  webos file 755
+Interrupted Operations
+ leftover-<id8>
+  part file 644
+Staging
+## launch 2.2.4 overlay=true forwards=false shell=false offline=false
+## launch 2.2.4 overlay=true forwards=true shell=false offline=false
+## launch 2.2.4 overlay=true forwards=false shell=true offline=false
+## launch 2.2.4 overlay=true forwards=true shell=true offline=false
+## launch 2.2.4 overlay=true forwards=false shell=false offline=true
+## launch 2.2.4 overlay=true forwards=true shell=false offline=true
+## launch 2.2.4 overlay=true forwards=false shell=true offline=true
+## launch 2.2.4 overlay=true forwards=true shell=true offline=true
+## launch 2.2.4 overlay=false forwards=false shell=false offline=false
+## launch 2.2.4 overlay=false forwards=true shell=false offline=false
+## launch 2.2.4 overlay=false forwards=false shell=true offline=false
+## launch 2.2.4 overlay=false forwards=true shell=true offline=false
+## launch 2.2.4 overlay=false forwards=false shell=false offline=true
+## launch 2.2.4 overlay=false forwards=true shell=false offline=true
+## launch 2.2.4 overlay=false forwards=false shell=true offline=true
+## launch 2.2.4 overlay=false forwards=true shell=true offline=true
+## launch 2.2.4 self-test
+## launch 3.0.5 overlay=true forwards=false shell=false offline=false
+## launch 3.0.5 overlay=true forwards=true shell=false offline=false
+## launch 3.0.5 overlay=true forwards=false shell=true offline=false
+## launch 3.0.5 overlay=true forwards=true shell=true offline=false
+## launch 3.0.5 overlay=true forwards=false shell=false offline=true
+## launch 3.0.5 overlay=true forwards=true shell=false offline=true
+## launch 3.0.5 overlay=true forwards=false shell=true offline=true
+## launch 3.0.5 overlay=true forwards=true shell=true offline=true
+## launch 3.0.5 overlay=false forwards=false shell=false offline=false
+## launch 3.0.5 overlay=false forwards=true shell=false offline=false
+## launch 3.0.5 overlay=false forwards=false shell=true offline=false
+## launch 3.0.5 overlay=false forwards=true shell=true offline=false
+## launch 3.0.5 overlay=false forwards=false shell=false offline=true
+## launch 3.0.5 overlay=false forwards=true shell=false offline=true
+## launch 3.0.5 overlay=false forwards=false shell=true offline=true
+## launch 3.0.5 overlay=false forwards=true shell=true offline=true
+## launch 3.0.5 self-test
+## launch 1.4.5 overlay=true forwards=false shell=false offline=false
+## launch 1.4.5 overlay=true forwards=true shell=false offline=false
+## launch 1.4.5 overlay=true forwards=false shell=true offline=false
+## launch 1.4.5 overlay=true forwards=true shell=true offline=false
+## launch 1.4.5 overlay=true forwards=false shell=false offline=true
+## launch 1.4.5 overlay=true forwards=true shell=false offline=true
+## launch 1.4.5 overlay=true forwards=false shell=true offline=true
+## launch 1.4.5 overlay=true forwards=true shell=true offline=true
+## launch 1.4.5 overlay=false forwards=false shell=false offline=false
+## launch 1.4.5 overlay=false forwards=true shell=false offline=false
+## launch 1.4.5 overlay=false forwards=false shell=true offline=false
+## launch 1.4.5 overlay=false forwards=true shell=true offline=false
+## launch 1.4.5 overlay=false forwards=false shell=false offline=true
+## launch 1.4.5 overlay=false forwards=true shell=false offline=true
+## launch 1.4.5 overlay=false forwards=false shell=true offline=true
+## launch 1.4.5 overlay=false forwards=true shell=true offline=true
+## launch 1.4.5 self-test
+## missing display ROM
+## session
+console while disabled refused: Developer shell is disabled. Enable it in the toolbar and restart the device.
+snapshot while stopped refused: not running
+quick snapshot before any save: false
+screenshot 480x800, painted 1.0
+save snapshot: saved
+list snapshots: --   t1   1 MiB
+
+restore snapshot: restored
+bad snapshot name refused: Snapshot names must contain 1–64 ASCII letters, digits, hyphens or underscores.
+restore unknown snapshot refused: Snapshot compatibility metadata is missing. Cold start this device and save a new snapshot.
+quick snapshot before quick save: false
+quick save: saved, available true
+metadata {
+  "audio_backend" : "coreaudio",
+  "disk" : "<work>\/fixture\/Devices\/<id1>\/images\/work\/webos224-devshell.qcow2",
+  "disk_inode" : "<n>",
+  "disk_volume" : "<n>",
+  "overlay_stamp" : "<sha>",
+  "profile_sha256" : "<sha>",
+  "qemu_binary" : "<work>\/machine\/qemu-system-i386",
+  "qemu_sha256" : "<sha>",
+  "rom_sha256" : "<sha>",
+  "schema" : "1",
+  "version" : "2.2.4"
+}
+console: stand-in output
+install: stand-in output
+after stop: running false busy false booted false touch false
+  webos224-quickresume-native.json file 600
+  webos224-t1-native.json file 600
+  webos224.pid file 600
+  webos224-app.log file 600
+## failures
+after missing snapshot: running false busy false
+after unexpected exit: busy false booted false
+==== delegate
+## library setup
+## library operations
+## library result
+## launch 2.2.4 overlay=true forwards=false shell=false offline=false
+## launch 2.2.4 overlay=true forwards=true shell=false offline=false
+## launch 2.2.4 overlay=true forwards=false shell=true offline=false
+## launch 2.2.4 overlay=true forwards=true shell=true offline=false
+## launch 2.2.4 overlay=true forwards=false shell=false offline=true
+## launch 2.2.4 overlay=true forwards=true shell=false offline=true
+## launch 2.2.4 overlay=true forwards=false shell=true offline=true
+## launch 2.2.4 overlay=true forwards=true shell=true offline=true
+## launch 2.2.4 overlay=false forwards=false shell=false offline=false
+## launch 2.2.4 overlay=false forwards=true shell=false offline=false
+## launch 2.2.4 overlay=false forwards=false shell=true offline=false
+## launch 2.2.4 overlay=false forwards=true shell=true offline=false
+## launch 2.2.4 overlay=false forwards=false shell=false offline=true
+## launch 2.2.4 overlay=false forwards=true shell=false offline=true
+## launch 2.2.4 overlay=false forwards=false shell=true offline=true
+## launch 2.2.4 overlay=false forwards=true shell=true offline=true
+## launch 2.2.4 self-test
+## launch 3.0.5 overlay=true forwards=false shell=false offline=false
+## launch 3.0.5 overlay=true forwards=true shell=false offline=false
+## launch 3.0.5 overlay=true forwards=false shell=true offline=false
+## launch 3.0.5 overlay=true forwards=true shell=true offline=false
+## launch 3.0.5 overlay=true forwards=false shell=false offline=true
+## launch 3.0.5 overlay=true forwards=true shell=false offline=true
+## launch 3.0.5 overlay=true forwards=false shell=true offline=true
+## launch 3.0.5 overlay=true forwards=true shell=true offline=true
+## launch 3.0.5 overlay=false forwards=false shell=false offline=false
+## launch 3.0.5 overlay=false forwards=true shell=false offline=false
+## launch 3.0.5 overlay=false forwards=false shell=true offline=false
+## launch 3.0.5 overlay=false forwards=true shell=true offline=false
+## launch 3.0.5 overlay=false forwards=false shell=false offline=true
+## launch 3.0.5 overlay=false forwards=true shell=false offline=true
+## launch 3.0.5 overlay=false forwards=false shell=true offline=true
+## launch 3.0.5 overlay=false forwards=true shell=true offline=true
+## launch 3.0.5 self-test
+## launch 1.4.5 overlay=true forwards=false shell=false offline=false
+## launch 1.4.5 overlay=true forwards=true shell=false offline=false
+## launch 1.4.5 overlay=true forwards=false shell=true offline=false
+## launch 1.4.5 overlay=true forwards=true shell=true offline=false
+## launch 1.4.5 overlay=true forwards=false shell=false offline=true
+## launch 1.4.5 overlay=true forwards=true shell=false offline=true
+## launch 1.4.5 overlay=true forwards=false shell=true offline=true
+## launch 1.4.5 overlay=true forwards=true shell=true offline=true
+## launch 1.4.5 overlay=false forwards=false shell=false offline=false
+## launch 1.4.5 overlay=false forwards=true shell=false offline=false
+## launch 1.4.5 overlay=false forwards=false shell=true offline=false
+## launch 1.4.5 overlay=false forwards=true shell=true offline=false
+## launch 1.4.5 overlay=false forwards=false shell=false offline=true
+## launch 1.4.5 overlay=false forwards=true shell=false offline=true
+## launch 1.4.5 overlay=false forwards=false shell=true offline=true
+## launch 1.4.5 overlay=false forwards=true shell=true offline=true
+## launch 1.4.5 self-test
+## missing display ROM
+failed missing VGA ROM; run scripts/build-vgabios.sh
+## session
+log launched qemu pid <n> version 2.2.4
+status QEMU ready; connecting display…
+status VNC: fake
+status display 480x800
+status display connected; booting guest…
+status touch transport ready
+frame 480x800
+status guest ready (<t>)
+booted
+log savevm t1: 
+log loadvm t1: 
+status touch transport ready
+log quick snapshot saved
+status stopped
+log launched qemu pid <n> version 2.2.4
+status QEMU ready; connecting display…
+status VNC: fake
+status display 480x800
+status display connected; booting guest…
+status touch transport ready
+status resumed from snapshot (<t>)
+booted
+status saving guest data…
+log guest saved its data
+log sent system_reset
+status touch transport ready
+status saving guest data…
+log guest saved its data
+status stopped
+log launched qemu pid <n> version 2.2.4
+status QEMU ready; connecting display…
+status VNC: fake
+status display 480x800
+status display connected; booting guest…
+status touch transport ready
+status guest ready (<t>)
+booted
+log $ echo hi
+log stand-in output
+log ipk install sample.ipk:
+log stand-in output
+status saving guest data…
+log guest saved its data
+status stopped
+## failures
+failed no quick-resume snapshot; use Quick Save first
+failed no quick-resume snapshot; use Quick Save first
+failed Snapshot is incompatible (rom_sha256). Cold start and save a new snapshot.
+log launched qemu pid <n> version 2.2.4
+status QEMU ready; connecting display…
+status VNC: fake
+status display 480x800
+status display connected; booting guest…
+status touch transport ready
+frame 480x800
+failed Another classic webOS device is running. Stop it before starting this device.
+failed connection closed
+log launched qemu pid <n> version 3.0.5
+log QMP quit timed out; terminating only our child pid <n>
+status stopped
+status stopped
+log launched qemu pid <n> version 3.0.5
+status QEMU ready; connecting display…
+status VNC: fake
+status display 1024x768
+status display connected; booting guest…
+status touch transport ready
+frame 1024x768
+status saving guest data…
+log guest saved its data
+status stopped
+==== launch
+## library setup
+## library operations
+## library result
+## launch 2.2.4 overlay=true forwards=false shell=false offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos224.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=true shell=false offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=false shell=true offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=unix:<ipc>/webos224.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos224.pkg", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=true shell=true offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=unix:<ipc>/webos224.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos224.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=false shell=false offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=true shell=false offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=false shell=true offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=unix:<ipc>/webos224.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos224.pkg", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=true forwards=true shell=true offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=unix:<ipc>/webos224.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos224.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=false shell=false offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=true shell=false offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=false shell=true offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=true shell=true offline=false
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=false shell=false offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=true shell=false offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=false shell=true offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 overlay=false forwards=true shell=true offline=true
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 2.2.4 self-test
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "none,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=false shell=false offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos305.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=true shell=false offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos305.touch-:2324,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=false shell=true offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos305.touch-:2324,hostfwd=unix:<ipc>/webos305.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos305.pkg", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=true shell=true offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos305.touch-:2324,hostfwd=unix:<ipc>/webos305.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos305.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=false shell=false offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=true shell=false offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=false shell=true offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324,hostfwd=unix:<ipc>/webos305.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos305.pkg", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=true forwards=true shell=true offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324,hostfwd=unix:<ipc>/webos305.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos305.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=false shell=false offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=true shell=false offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=false shell=true offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=true shell=true offline=false
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=false shell=false offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=true shell=false offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=false shell=true offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 overlay=false forwards=true shell=true offline=true
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 3.0.5 self-test
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "none,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=false shell=false offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos145.touch-:2324", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=true shell=false offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos145.touch-:2324,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=false shell=true offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos145.touch-:2324,hostfwd=unix:<ipc>/webos145.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos145.pkg", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=true shell=true offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos145.touch-:2324,hostfwd=unix:<ipc>/webos145.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos145.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=false shell=false offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos145.touch-:2324", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=true shell=false offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos145.touch-:2324,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=false shell=true offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos145.touch-:2324,hostfwd=unix:<ipc>/webos145.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos145.pkg", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=true forwards=true shell=true offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos145.touch-:2324,hostfwd=unix:<ipc>/webos145.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos145.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=false shell=false offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=true shell=false offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=false shell=true offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=true shell=true offline=false
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=false shell=false offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=true shell=false offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=false shell=true offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 overlay=false forwards=true shell=true offline=true
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## launch 1.4.5 self-test
+{"arguments": ["-name", "webos-1.4.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/webos145-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id3>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id3>/configs/vgabios/vgabios-stdvga-webos-320x480.bin", "-L", "<firmware>", "-audiodev", "none,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos145.touch-:2324", "-device", "pcnet,netdev=net0", "-qmp", "unix:<ipc>/webos145.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id3>/state/webos145.pid", "-display", "none", "-vnc", "unix:<ipc>/webos145.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## missing display ROM
+## session
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb", "-loadvm", "quickresume"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,hostfwd=unix:<ipc>/webos224.touch-:2324,hostfwd=unix:<ipc>/webos224.shell-:2323,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/nc -U <ipc>/webos224.pkg,hostfwd=tcp:127.0.0.1:5511-:4411,hostfwd=tcp:127.0.0.1:5512-:4412,hostfwd=tcp:127.0.0.1:5522-:22,hostfwd=tcp:127.0.0.1:5580-:8080,hostfwd=tcp:127.0.0.1:5858-:5858,hostfwd=tcp:127.0.0.1:9991-:9991", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+## failures
+{"arguments": ["-name", "webos-2.2.4", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/webos224-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id1>/images/work/extract-224/webOS 2.2.4 (480x800)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id1>/configs/vgabios/vgabios-stdvga-webos-480x800.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos224.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos224.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id1>/state/webos224.pid", "-display", "none", "-vnc", "unix:<ipc>/webos224.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+{"arguments": ["-name", "webos-3.0.5", "-M", "pc", "-cpu", "qemu32", "-m", "512", "-smp", "1", "-rtc", "base=localtime", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/webos305-devshell.qcow2,if=ide,format=qcow2,index=0,cache=writeback", "-drive", "file=<work>/fixture/Devices/<id2>/images/work/extract-305/webOS 3.0.5.676 (Touchpad)-disk002.iso,media=cdrom,format=raw,index=2", "-boot", "order=dc", "-vga", "std", "-global", "driver=VGA,property=romfile,value=<work>/fixture/Devices/<id2>/configs/vgabios/vgabios-stdvga-webos-1024x768.bin", "-L", "<firmware>", "-usb", "-device", "usb-tablet,id=webos-tablet", "-audiodev", "coreaudio,id=snd0", "-device", "AC97,audiodev=snd0", "-netdev", "user,id=net0,restrict=on,hostfwd=unix:<ipc>/webos305.touch-:2324", "-device", "e1000,netdev=net0", "-qmp", "unix:<ipc>/webos305.qmp,server,nowait", "-pidfile", "<work>/fixture/Devices/<id2>/state/webos305.pid", "-display", "none", "-vnc", "unix:<ipc>/webos305.rfb"], "environment": {"PYTHONUNBUFFERED": "1", "QEMU_VGABIOS": "<firmware>"}, "stdin": "vm.lock"}
+==== control
+## library setup
+## library operations
+## library result
+## launch 2.2.4 overlay=true forwards=false shell=false offline=false
+## launch 2.2.4 overlay=true forwards=true shell=false offline=false
+## launch 2.2.4 overlay=true forwards=false shell=true offline=false
+## launch 2.2.4 overlay=true forwards=true shell=true offline=false
+## launch 2.2.4 overlay=true forwards=false shell=false offline=true
+## launch 2.2.4 overlay=true forwards=true shell=false offline=true
+## launch 2.2.4 overlay=true forwards=false shell=true offline=true
+## launch 2.2.4 overlay=true forwards=true shell=true offline=true
+## launch 2.2.4 overlay=false forwards=false shell=false offline=false
+## launch 2.2.4 overlay=false forwards=true shell=false offline=false
+## launch 2.2.4 overlay=false forwards=false shell=true offline=false
+## launch 2.2.4 overlay=false forwards=true shell=true offline=false
+## launch 2.2.4 overlay=false forwards=false shell=false offline=true
+## launch 2.2.4 overlay=false forwards=true shell=false offline=true
+## launch 2.2.4 overlay=false forwards=false shell=true offline=true
+## launch 2.2.4 overlay=false forwards=true shell=true offline=true
+## launch 2.2.4 self-test
+## launch 3.0.5 overlay=true forwards=false shell=false offline=false
+## launch 3.0.5 overlay=true forwards=true shell=false offline=false
+## launch 3.0.5 overlay=true forwards=false shell=true offline=false
+## launch 3.0.5 overlay=true forwards=true shell=true offline=false
+## launch 3.0.5 overlay=true forwards=false shell=false offline=true
+## launch 3.0.5 overlay=true forwards=true shell=false offline=true
+## launch 3.0.5 overlay=true forwards=false shell=true offline=true
+## launch 3.0.5 overlay=true forwards=true shell=true offline=true
+## launch 3.0.5 overlay=false forwards=false shell=false offline=false
+## launch 3.0.5 overlay=false forwards=true shell=false offline=false
+## launch 3.0.5 overlay=false forwards=false shell=true offline=false
+## launch 3.0.5 overlay=false forwards=true shell=true offline=false
+## launch 3.0.5 overlay=false forwards=false shell=false offline=true
+## launch 3.0.5 overlay=false forwards=true shell=false offline=true
+## launch 3.0.5 overlay=false forwards=false shell=true offline=true
+## launch 3.0.5 overlay=false forwards=true shell=true offline=true
+## launch 3.0.5 self-test
+## launch 1.4.5 overlay=true forwards=false shell=false offline=false
+## launch 1.4.5 overlay=true forwards=true shell=false offline=false
+## launch 1.4.5 overlay=true forwards=false shell=true offline=false
+## launch 1.4.5 overlay=true forwards=true shell=true offline=false
+## launch 1.4.5 overlay=true forwards=false shell=false offline=true
+## launch 1.4.5 overlay=true forwards=true shell=false offline=true
+## launch 1.4.5 overlay=true forwards=false shell=true offline=true
+## launch 1.4.5 overlay=true forwards=true shell=true offline=true
+## launch 1.4.5 overlay=false forwards=false shell=false offline=false
+## launch 1.4.5 overlay=false forwards=true shell=false offline=false
+## launch 1.4.5 overlay=false forwards=false shell=true offline=false
+## launch 1.4.5 overlay=false forwards=true shell=true offline=false
+## launch 1.4.5 overlay=false forwards=false shell=false offline=true
+## launch 1.4.5 overlay=false forwards=true shell=false offline=true
+## launch 1.4.5 overlay=false forwards=false shell=true offline=true
+## launch 1.4.5 overlay=false forwards=true shell=true offline=true
+## launch 1.4.5 self-test
+## missing display ROM
+## session
+{"arguments": {}, "execute": "qmp_capabilities"}
+{"arguments": {"keys": [{"data": "a", "type": "qcode"}, {"data": "spc", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {"command-line": "savevm t1"}, "execute": "human-monitor-command"}
+{"arguments": {"command-line": "info snapshots"}, "execute": "human-monitor-command"}
+{"arguments": {"command-line": "loadvm t1"}, "execute": "human-monitor-command"}
+{"arguments": {"command-line": "info snapshots"}, "execute": "human-monitor-command"}
+{"arguments": {"command-line": "savevm quickresume"}, "execute": "human-monitor-command"}
+{"arguments": {"command-line": "info snapshots"}, "execute": "human-monitor-command"}
+{"arguments": {"command-line": "info snapshots"}, "execute": "human-monitor-command"}
+{"arguments": {}, "execute": "quit"}
+{"arguments": {}, "execute": "qmp_capabilities"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "s", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "u", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {}, "execute": "system_reset"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "s", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "u", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {}, "execute": "quit"}
+{"arguments": {}, "execute": "qmp_capabilities"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "s", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "u", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {}, "execute": "quit"}
+## failures
+{"arguments": {}, "execute": "qmp_capabilities"}
+{"arguments": {}, "execute": "qmp_capabilities"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "s", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {"keys": [{"data": "alt", "type": "qcode"}, {"data": "sysrq", "type": "qcode"}, {"data": "u", "type": "qcode"}]}, "execute": "send-key"}
+{"arguments": {}, "execute": "quit"}
+==== touch
+## library setup
+## library operations
+## library result
+## launch 2.2.4 overlay=true forwards=false shell=false offline=false
+## launch 2.2.4 overlay=true forwards=true shell=false offline=false
+## launch 2.2.4 overlay=true forwards=false shell=true offline=false
+## launch 2.2.4 overlay=true forwards=true shell=true offline=false
+## launch 2.2.4 overlay=true forwards=false shell=false offline=true
+## launch 2.2.4 overlay=true forwards=true shell=false offline=true
+## launch 2.2.4 overlay=true forwards=false shell=true offline=true
+## launch 2.2.4 overlay=true forwards=true shell=true offline=true
+## launch 2.2.4 overlay=false forwards=false shell=false offline=false
+## launch 2.2.4 overlay=false forwards=true shell=false offline=false
+## launch 2.2.4 overlay=false forwards=false shell=true offline=false
+## launch 2.2.4 overlay=false forwards=true shell=true offline=false
+## launch 2.2.4 overlay=false forwards=false shell=false offline=true
+## launch 2.2.4 overlay=false forwards=true shell=false offline=true
+## launch 2.2.4 overlay=false forwards=false shell=true offline=true
+## launch 2.2.4 overlay=false forwards=true shell=true offline=true
+## launch 2.2.4 self-test
+## launch 3.0.5 overlay=true forwards=false shell=false offline=false
+## launch 3.0.5 overlay=true forwards=true shell=false offline=false
+## launch 3.0.5 overlay=true forwards=false shell=true offline=false
+## launch 3.0.5 overlay=true forwards=true shell=true offline=false
+## launch 3.0.5 overlay=true forwards=false shell=false offline=true
+## launch 3.0.5 overlay=true forwards=true shell=false offline=true
+## launch 3.0.5 overlay=true forwards=false shell=true offline=true
+## launch 3.0.5 overlay=true forwards=true shell=true offline=true
+## launch 3.0.5 overlay=false forwards=false shell=false offline=false
+## launch 3.0.5 overlay=false forwards=true shell=false offline=false
+## launch 3.0.5 overlay=false forwards=false shell=true offline=false
+## launch 3.0.5 overlay=false forwards=true shell=true offline=false
+## launch 3.0.5 overlay=false forwards=false shell=false offline=true
+## launch 3.0.5 overlay=false forwards=true shell=false offline=true
+## launch 3.0.5 overlay=false forwards=false shell=true offline=true
+## launch 3.0.5 overlay=false forwards=true shell=true offline=true
+## launch 3.0.5 self-test
+## launch 1.4.5 overlay=true forwards=false shell=false offline=false
+## launch 1.4.5 overlay=true forwards=true shell=false offline=false
+## launch 1.4.5 overlay=true forwards=false shell=true offline=false
+## launch 1.4.5 overlay=true forwards=true shell=true offline=false
+## launch 1.4.5 overlay=true forwards=false shell=false offline=true
+## launch 1.4.5 overlay=true forwards=true shell=false offline=true
+## launch 1.4.5 overlay=true forwards=false shell=true offline=true
+## launch 1.4.5 overlay=true forwards=true shell=true offline=true
+## launch 1.4.5 overlay=false forwards=false shell=false offline=false
+## launch 1.4.5 overlay=false forwards=true shell=false offline=false
+## launch 1.4.5 overlay=false forwards=false shell=true offline=false
+## launch 1.4.5 overlay=false forwards=true shell=true offline=false
+## launch 1.4.5 overlay=false forwards=false shell=false offline=true
+## launch 1.4.5 overlay=false forwards=true shell=false offline=true
+## launch 1.4.5 overlay=false forwards=false shell=true offline=true
+## launch 1.4.5 overlay=false forwards=true shell=true offline=true
+## launch 1.4.5 self-test
+## missing display ROM
+## session
+hello
+event 1 10 20
+event 2 30 40
+event 3 0 0
+event 1 0 799
+event 3 0 0
+hello
+hello
+hello
+hello
+## failures
+hello
+hello
+==== shell
+## library setup
+## library operations
+## library result
+## launch 2.2.4 overlay=true forwards=false shell=false offline=false
+## launch 2.2.4 overlay=true forwards=true shell=false offline=false
+## launch 2.2.4 overlay=true forwards=false shell=true offline=false
+## launch 2.2.4 overlay=true forwards=true shell=true offline=false
+## launch 2.2.4 overlay=true forwards=false shell=false offline=true
+## launch 2.2.4 overlay=true forwards=true shell=false offline=true
+## launch 2.2.4 overlay=true forwards=false shell=true offline=true
+## launch 2.2.4 overlay=true forwards=true shell=true offline=true
+## launch 2.2.4 overlay=false forwards=false shell=false offline=false
+## launch 2.2.4 overlay=false forwards=true shell=false offline=false
+## launch 2.2.4 overlay=false forwards=false shell=true offline=false
+## launch 2.2.4 overlay=false forwards=true shell=true offline=false
+## launch 2.2.4 overlay=false forwards=false shell=false offline=true
+## launch 2.2.4 overlay=false forwards=true shell=false offline=true
+## launch 2.2.4 overlay=false forwards=false shell=true offline=true
+## launch 2.2.4 overlay=false forwards=true shell=true offline=true
+## launch 2.2.4 self-test
+## launch 3.0.5 overlay=true forwards=false shell=false offline=false
+## launch 3.0.5 overlay=true forwards=true shell=false offline=false
+## launch 3.0.5 overlay=true forwards=false shell=true offline=false
+## launch 3.0.5 overlay=true forwards=true shell=true offline=false
+## launch 3.0.5 overlay=true forwards=false shell=false offline=true
+## launch 3.0.5 overlay=true forwards=true shell=false offline=true
+## launch 3.0.5 overlay=true forwards=false shell=true offline=true
+## launch 3.0.5 overlay=true forwards=true shell=true offline=true
+## launch 3.0.5 overlay=false forwards=false shell=false offline=false
+## launch 3.0.5 overlay=false forwards=true shell=false offline=false
+## launch 3.0.5 overlay=false forwards=false shell=true offline=false
+## launch 3.0.5 overlay=false forwards=true shell=true offline=false
+## launch 3.0.5 overlay=false forwards=false shell=false offline=true
+## launch 3.0.5 overlay=false forwards=true shell=false offline=true
+## launch 3.0.5 overlay=false forwards=false shell=true offline=true
+## launch 3.0.5 overlay=false forwards=true shell=true offline=true
+## launch 3.0.5 self-test
+## launch 1.4.5 overlay=true forwards=false shell=false offline=false
+## launch 1.4.5 overlay=true forwards=true shell=false offline=false
+## launch 1.4.5 overlay=true forwards=false shell=true offline=false
+## launch 1.4.5 overlay=true forwards=true shell=true offline=false
+## launch 1.4.5 overlay=true forwards=false shell=false offline=true
+## launch 1.4.5 overlay=true forwards=true shell=false offline=true
+## launch 1.4.5 overlay=true forwards=false shell=true offline=true
+## launch 1.4.5 overlay=true forwards=true shell=true offline=true
+## launch 1.4.5 overlay=false forwards=false shell=false offline=false
+## launch 1.4.5 overlay=false forwards=true shell=false offline=false
+## launch 1.4.5 overlay=false forwards=false shell=true offline=false
+## launch 1.4.5 overlay=false forwards=true shell=true offline=false
+## launch 1.4.5 overlay=false forwards=false shell=false offline=true
+## launch 1.4.5 overlay=false forwards=true shell=false offline=true
+## launch 1.4.5 overlay=false forwards=false shell=true offline=true
+## launch 1.4.5 overlay=false forwards=true shell=true offline=true
+## launch 1.4.5 self-test
+## missing display ROM
+## session
+echo hi
+cd /tmp && rm -f app.ipk && wget -O app.ipk 'http://10.0.2.100/<token>/package.ipk' && ipkg install /tmp/app.ipk && luna-send -n 1 palm://com.palm.applicationManager/rescan '{}'
+## failures
