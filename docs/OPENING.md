@@ -5,6 +5,11 @@ warranty. The app is not notarized by Apple, so macOS blocks a downloaded copy
 the first time. Continue only if you downloaded it from this project's
 [releases page](https://github.com/HEARTU2/webOSonmac/releases) (github.com/HEARTU2/webOSonmac).
 
+The disk image opens a window that shows these steps next to the app and the
+Applications folder:
+
+<img src="screenshots/app-dmg-window.png" alt="The disk image's window: drag Classic webOS to Applications, with the first-open steps below" width="560">
+
 1. Drag **Classic webOS** to Applications.
 2. Open it. When macOS says it cannot check the app, click **Done**. Do not move
    it to the Trash.

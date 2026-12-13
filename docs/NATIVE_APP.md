@@ -70,6 +70,21 @@ dependency in the wrong direction fails to build.
 `tests/behaviour/run.sh` compares everything the app does against a stand-in
 machine with a recording; run it before and after restructuring.
 
+## What it looks like
+
+These windows are drawn by the app's own code in the headless test
+(`tests/welcome_window.sh`), with a stand-in downloader and a made-up library in a
+temporary folder, so they show the real layout without starting a device or reaching
+the network. The notice in the fifth image names a made-up newer version.
+
+<img src="screenshots/app-welcome.png" alt="The welcome window: Guide me, I know my way around, Check for updates" width="420">
+<img src="screenshots/app-tour-step.png" alt="A step of the tour: Your device, with the control outlined" width="420">
+
+<img src="screenshots/app-tour-map.png" alt="The main window with every control numbered and named" width="560">
+
+<img src="screenshots/app-update-notice.png" alt="The notice that a newer release exists, with View release and Skip this version" width="420">
+<img src="screenshots/app-preferences.png" alt="Preferences: developer shell, SSH forward, offline network, display scaling, check for updates" width="260">
+
 ## What it does
 
 | Feature | Implementation |

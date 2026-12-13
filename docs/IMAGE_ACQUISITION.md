@@ -21,6 +21,25 @@ change without notice. If one does, nothing is installed and you can still
 import a file you already have (section 2, or **Import SDK Archive…** in the
 app).
 
+## In the app
+
+**New Device…** has everything on one window. **Download Images…** shows where each
+file comes from and how big it is, and fetches nothing until you agree;
+**Import SDK Archive…** uses a file you already have; **Image Sources…** shows
+the link each image comes from (the checksums are in this document); **Delete Downloaded Files…** removes the downloaded archives
+again.
+
+<img src="screenshots/app-new-device-window.png" alt="The New Device window with Import SDK Archive, Download Images, Image Sources, Delete Downloaded Files and Dependencies" width="460">
+
+The guided setup that opens at the first launch has the same step. While a
+download runs, only **Cancel Download** is available; Cancel keeps the partial file
+so the next try resumes it.
+
+<img src="screenshots/app-guide-get-files.png" alt="Guide me: Get the webOS files, with Import SDK Archive and Download Images" width="420">
+<img src="screenshots/app-download-running.png" alt="A download is running: Cancel Download is the only way to go back" width="420">
+
+The same steps from the command line:
+
 ## 1. Automated (all three versions)
 
 ```sh

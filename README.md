@@ -116,6 +116,39 @@ cannot be restored. The app says so; press **Start** to boot the device normally
 then save a new state.
 Version 0.1.0 does not check for updates, so it cannot tell you about this one.
 
+## The app
+
+The disk image, the first launch and the windows the app shows. The disk image's
+window and the New Device window are captures of the shipped 0.2.0 files; the rest
+are drawn by the app's own code in a headless test (made-up library, stand-in
+downloader, a made-up newer version in the update notice), so they show the real
+layout without a device or a network.
+
+<img src="docs/screenshots/app-dmg-window.png" alt="The disk image's window with the first-open steps" width="560">
+
+<p>
+<img src="docs/screenshots/app-welcome.png" alt="Welcome window" width="270">
+<img src="docs/screenshots/app-new-device-window.png" alt="New Device window" width="270">
+</p>
+
+Welcome (**Guide me**, **I know my way around**) and **New Device…** with
+**Download Images…**, **Import SDK Archive…** and **Delete Downloaded Files…**.
+
+<p>
+<img src="docs/screenshots/app-guide-get-files.png" alt="Guide me: Get the webOS files" width="270">
+<img src="docs/screenshots/app-download-running.png" alt="A download is running" width="270">
+</p>
+
+<img src="docs/screenshots/app-tour-map.png" alt="Every control of the main window named" width="560">
+
+<p>
+<img src="docs/screenshots/app-update-notice.png" alt="Update notice" width="270">
+<img src="docs/screenshots/app-preferences.png" alt="Preferences" width="170">
+</p>
+
+The tour's map of the main window, the notice shown when a newer release exists
+(it never downloads or installs anything) and Preferences.
+
 ## Using the app
 
 * **First launch.** With no devices, a welcome screen offers **Guide me** (choose

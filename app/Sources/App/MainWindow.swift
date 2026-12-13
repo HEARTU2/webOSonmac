@@ -779,7 +779,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Emulator
         let dev = NSButton(checkboxWithTitle: "Enable developer root shell (your account only)",
                            target: nil, action: nil)
         dev.state = devShellCheck.state
-        let net = NSButton(checkboxWithTitle: "Forward SSH, Luna bus and legacy service ports",
+        let net = NSButton(checkboxWithTitle: "Forward SSH (127.0.0.1:5522)",
                            target: nil, action: nil)
         net.state = networkCheck.state
         let offline = NSButton(checkboxWithTitle: "Offline guest network (blocks internet)",
@@ -789,10 +789,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, Emulator
         let scale = NSPopUpButton(frame: .zero, pullsDown: false)
         scale.addItems(withTitles: ["Smooth (aspect fit)", "Integer (physical pixels)"])
         scale.selectItem(at: display.integerScaling ? 1 : 0)
-        let hint = NSTextField(wrappingLabelWithString: "Developer access changes apply after the device restarts. Touch and snapshots do not require either service.")
+        let hint = NSTextField(wrappingLabelWithString: "Developer access changes apply after the device restarts. The developer ports (Luna bus, debugger, HTTP) are under Advanced in the main window. Touch and snapshots do not require either service.")
         hint.font = NSFont.systemFont(ofSize: 10)
         hint.textColor = .secondaryLabelColor
-        hint.maximumNumberOfLines = 2
+        hint.maximumNumberOfLines = 4
         hint.preferredMaxLayoutWidth = 320
         panel.addArrangedSubview(dev)
         panel.addArrangedSubview(net)

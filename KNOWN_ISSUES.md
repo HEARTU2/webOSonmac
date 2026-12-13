@@ -362,3 +362,11 @@ app starts devices with. Its `doctor` command calls `tests/doctor.sh`, which is 
 development check and is not part of the app, so it stops with a Python traceback
 (`FileNotFoundError`). Nothing in the app uses `doctor`. Run it from a checkout of
 the source instead.
+
+## K-43 Preferences says the port forward includes the Luna bus (0.2.0)
+
+In 0.2.0 the **Preferences** checkbox is titled "Forward SSH, Luna bus and legacy
+service ports", but it forwards only SSH (127.0.0.1:5522). The Luna bus, debugger,
+inspector and HTTP ports are forwarded only by **Developer ports (Luna, debugger,
+HTTP)** in the **Advanced** section, which is off by default. The wording is
+corrected in the source after 0.2.0; the published app keeps the old title.
