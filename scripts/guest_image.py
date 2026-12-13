@@ -16,7 +16,8 @@ Usage:
   guest_image.py ls       <part.img> <dir-in-guest>
 
 Requires: qemu-img and e2fsprogs (debugfs). Homebrew e2fsprogs is keg-only;
-this script adds /opt/homebrew/opt/e2fsprogs/sbin to PATH itself.
+this script adds /opt/homebrew/opt/e2fsprogs/sbin to PATH itself, unless the app
+runs it with the tools it carries (WEBOS_BUNDLED_TOOLS), which are on PATH.
 """
 import filecmp
 import os
@@ -40,10 +41,11 @@ def tool(name):
 
 def env():
     e = dict(os.environ)
-    # Honor the setup assistant's selected tool directory. Homebrew is a fallback.
+    # Honor the setup assistant's selected tool directory. Homebrew is a fallback,
+    # but never for an app that carries its own tools.
     if "WEBOS_E2FS_BIN" in e:
         e["PATH"] = E2FS_BIN + ":" + e.get("PATH", "")
-    else:
+    elif "WEBOS_BUNDLED_TOOLS" not in e:
         e["PATH"] = e.get("PATH", "") + ":" + E2FS_BIN
     return e
 

@@ -19,11 +19,15 @@ package protocol EmulatorDelegate: AnyObject {
 
 /// Settings that shape the machine QEMU is started with.
 package struct GuestOptions {
+    /// SSH on 127.0.0.1.
     package var hostForwards: Bool
+    /// The developer services (Luna bus, debugger, inspector, HTTP) on 127.0.0.1.
+    package var debugForwards: Bool
     package var developerShell: Bool
     package var offline: Bool
-    package init(hostForwards: Bool = false, developerShell: Bool = false, offline: Bool = false) {
+    package init(hostForwards: Bool = false, developerShell: Bool = false, offline: Bool = false, debugForwards: Bool = false) {
         self.hostForwards = hostForwards
+        self.debugForwards = debugForwards
         self.developerShell = developerShell
         self.offline = offline
     }
@@ -49,6 +53,7 @@ package final class Emulator: MachinePlatform {
 
     package var useTouchOverlay = true
     package var hostForwards = false
+    package var debugForwards = false
     package var developerShellEnabled = false
     package var offlineMode = false
     /// Off where standard output carries a machine-readable report.
@@ -102,6 +107,7 @@ package final class Emulator: MachinePlatform {
 
     package func apply(_ options: GuestOptions) {
         hostForwards = options.hostForwards
+        debugForwards = options.debugForwards
         developerShellEnabled = options.developerShell
         offlineMode = options.offline
     }
@@ -122,9 +128,11 @@ package final class Emulator: MachinePlatform {
 
     private var activeDisk: URL { (useTouchOverlay && fileExists(paths.devDisk)) ? paths.devDisk : paths.disk }
     package var snapshotDisk: URL { activeDisk }
-    package func imageTool() -> String? { Self.findExecutable("qemu-img") }
+    package func imageTool() -> String? { RuntimeDependencies.executable("qemu-img") }
+    package var toolEnvironment: [String: String] { RuntimeDependencies.environment }
 
     package func checkImages() throws {
+        try RuntimeDependencies.requireIntact()
         guard fileExists(paths.vgaROM) else {
             throw SocketError(message: "missing VGA ROM; run scripts/build-vgabios.sh")
         }
@@ -165,15 +173,17 @@ package final class Emulator: MachinePlatform {
             netParts.append("guestfwd=tcp:\(PackageHTTPServer.guestAddress):80-cmd:/usr/bin/nc -U "
                             + qemuOptionValue(paths.packageSocket.path))
         }
-        if hostForwards {
-            netParts += paths.profile.port_forwards.map {
-                "hostfwd=tcp:127.0.0.1:\($0.key)-:\($0.value)"
-            }
-        }
+        // Ordinary TCP ports on this Mac's loopback: every account here, and a web page
+        // in a browser, can try them. SSH and the developer services are separate choices.
+        let forwards = (hostForwards ? paths.profile.sshForwards : [:])
+            .merging(debugForwards ? paths.profile.debugForwards : [:]) { first, _ in first }
+        netParts += forwards.map { "hostfwd=tcp:127.0.0.1:\($0.key)-:\($0.value)" }
         let net = netParts.joined(separator: ",")
 
         if let resume { try session.validateSnapshotMetadata(resume) }
         var args: [String] = [
+            // QEMU would otherwise read a configuration file from beside itself.
+            "-no-user-config",
             "-name", "webos-\(version)",
             "-M", paths.profile.qemu.machine,
             "-cpu", paths.profile.qemu.cpu,
@@ -208,8 +218,8 @@ package final class Emulator: MachinePlatform {
             // not a faster cold boot; status/log make that distinction.
             args += ["-loadvm", resume]
         }
-        guard let exe = Self.findExecutable("qemu-system-i386") else {
-            throw SocketError(message: "qemu-system-i386 not found in PATH or /opt/homebrew/bin")
+        guard let exe = RuntimeDependencies.executable("qemu-system-i386") else {
+            throw SocketError(message: "qemu-system-i386 was not found. Open Dependencies to choose its folder.")
         }
         return LaunchCommand(executable: exe, arguments: args, environment: RuntimeDependencies.environment)
     }
@@ -250,7 +260,7 @@ package final class Emulator: MachinePlatform {
     }
 
     package func snapshotEnvironment() throws -> [String: String] {
-        guard let executable = Self.findExecutable("qemu-system-i386") else {
+        guard let executable = RuntimeDependencies.executable("qemu-system-i386") else {
             throw SocketError(message: "QEMU is missing; cannot verify snapshot compatibility")
         }
         let binary = URL(fileURLWithPath: executable).resolvingSymlinksInPath()
@@ -271,7 +281,7 @@ package final class Emulator: MachinePlatform {
             "disk": disk.resolvingSymlinksInPath().path,
             "disk_inode": String(describing: attrs[.systemFileNumber] ?? "unknown"),
             "disk_volume": String(describing: attrs[.systemNumber] ?? "unknown"),
-            "qemu_binary": binary.path,
+            "qemu_binary": RuntimeDependencies.snapshotBinaryName(binary, bundled: RuntimeDependencies.bundledTools),
             "qemu_sha256": hash(try Data(contentsOf: binary, options: .mappedIfSafe)),
             "profile_sha256": hash(signature),
             "rom_sha256": hash(try Data(contentsOf: paths.vgaROM)),
@@ -304,7 +314,6 @@ package final class Emulator: MachinePlatform {
         p.arguments = [paths.devDisk.path]
         var env = RuntimeDependencies.environment
         env["WEBOS_VERSION"] = version
-        env["PATH"] = Self.dependencyPath
         p.environment = env
         let fh = try FileHandle(forWritingTo: paths.log)
         p.standardOutput = fh
@@ -314,25 +323,6 @@ package final class Emulator: MachinePlatform {
         guard p.terminationStatus == 0, fileExists(paths.devDisk) else {
             throw SocketError(message: "touch overlay build failed; see \(paths.log.path)")
         }
-    }
-
-    package static var dependencyPath: String {
-        let selected = UserDefaults.standard.string(forKey: "DependencyDirectory") ?? ""
-        return ([selected, ProcessInfo.processInfo.environment["PATH"] ?? "",
-                 "/opt/homebrew/bin", "/opt/homebrew/opt/e2fsprogs/sbin", "/usr/local/bin", "/usr/bin", "/bin"]
-            .filter { !$0.isEmpty }).joined(separator: ":")
-    }
-
-    private static func findExecutable(_ name: String) -> String? {
-        let path = dependencyPath
-        do {
-            for dir in path.split(separator: ":") {
-                let candidate = String(dir) + "/" + name
-                if FileManager.default.isExecutableFile(atPath: candidate) { return candidate }
-            }
-        }
-        let homebrew = "/opt/homebrew/bin/" + name
-        return FileManager.default.isExecutableFile(atPath: homebrew) ? homebrew : nil
     }
 
     private func qemuOptionValue(_ value: String) -> String { value.replacingOccurrences(of: ",", with: ",,") }
@@ -421,7 +411,7 @@ package final class Emulator: MachinePlatform {
     @discardableResult
     package func runConsole(_ command: String) throws -> String {
         guard developerShellEnabled else {
-            throw SocketError(message: "Developer shell is disabled. Enable it in the toolbar and restart the device.")
+            throw SocketError(message: "Developer shell is disabled. Turn it on in Advanced and restart the device.")
         }
         let out = try GuestShell.run(command, socket: paths.shellSocket)
         session.log("$ \(command)\n\(out)\n")
@@ -433,7 +423,7 @@ package final class Emulator: MachinePlatform {
             guard let self else { return }
             guard self.developerShellEnabled else {
                 DispatchQueue.main.async {
-                    completion(.failure(SocketError(message: "IPK installation requires the optional developer shell. Enable it in the toolbar and restart the device.")))
+                    completion(.failure(SocketError(message: "IPK installation requires the optional developer shell. Turn it on in Advanced and restart the device.")))
                 }
                 return
             }

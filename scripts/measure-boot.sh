@@ -24,7 +24,7 @@ for run in $(seq 1 "$RUNS"); do
   SOCK="/tmp/webosboot-$$-$run.sock"
   rm -f "$SOCK"
   START=$(python3 -c 'import time;print(time.time())')
-  qemu-system-i386 -M pc -cpu qemu32 -m 512 -smp 1 \
+  qemu-system-i386 -no-user-config -M pc -cpu qemu32 -m 512 -smp 1 \
     -drive "file=$IMG,if=ide,format=qcow2,index=0" \
     -drive "file=$ISO,media=cdrom,format=raw,index=2" \
     -boot order=dc -vga std -global "VGA.romfile=$ROM" \

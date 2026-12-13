@@ -17,8 +17,10 @@ authentic tooling. This page records what works, what does not, and why.
 | Root shell on console | `root` with empty password (`/etc/passwd`) | image |
 
 None of these is reachable from the Mac unless you enable the optional host port
-forwards (or, for the shell, the developer shell). Port forwards listen on
-`127.0.0.1` only, never on the local network.
+forwards (SSH, and separately the developer ports: Luna bus, debugger, inspector,
+HTTP) or, for the shell, the developer shell. Port forwards listen on
+`127.0.0.1` only, never on the local network, but any account on this Mac and web
+pages in a browser here can try them.
 
 ## novacom over TCP (the authentic SDK channel)
 

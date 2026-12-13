@@ -37,8 +37,8 @@ import sys
 import tarfile
 import tempfile
 import time
-import urllib.request
 import zipfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(ROOT, "configs", "versions.json")
@@ -249,7 +249,8 @@ def ensure_vga_rom(ver):
 
 def _qemu_version():
     try:
-        line = subprocess.check_output(["qemu-system-i386", "--version"], text=True).splitlines()[0]
+        line = subprocess.check_output(["qemu-system-i386", "-no-user-config", "--version"],
+                                       text=True).splitlines()[0]
         return line.strip()
     except (OSError, subprocess.SubprocessError, IndexError):
         return "unknown"
@@ -386,42 +387,75 @@ def installed_whole(path):
             os.unlink(partial)
 
 
-def download(url, dest, sha256):
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    print(f"downloading {url}")
+NOTICE = ("These are proprietary Palm/HP software hosted by third parties. Downloading them "
+          "gives you no rights to them. Continue only if you are entitled to use them.")
 
-    def hook(blocks, bs, total):
-        if total > 0:
-            pct = min(100, blocks * bs * 100 // total)
-            print(f"\r  {pct:3d}%  {human(blocks * bs)} / {human(total)}", end="")
 
-    with installed_whole(dest) as partial:
-        urllib.request.urlretrieve(url, partial, reporthook=hook)
+def image_downloader():
+    """The shared downloader module (also used by the app through its command line)."""
+    scripts = os.path.join(ROOT, "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import image_download
+    return image_download
+
+
+def confirm_download(items, version, yes):
+    """Show what would be fetched and ask once. Nothing is downloaded without a yes."""
+    print("\nThese files are needed and are not on this Mac yet:")
+    for item in items:
+        have = f", {human(item.have)} already downloaded" if item.have else ""
+        print(f"  webOS {item.version}: {human(item.size)} from {item.host}{have}")
+    if len(items) > 1:
+        print(f"webOS {version} needs the webOS {items[0].version} image for its boot disc, "
+              "so both are downloaded under this one answer.")
+    print(NOTICE)
+    if yes:
+        print("Download? [y/N] y  (--yes)")
+        return
+    if not sys.stdin.isatty():
+        die("downloading needs your answer and there is no terminal to ask.\n"
+            f"Run ./webos setup {version} in a terminal, or add --yes to agree for a script.\n"
+            "You can also place archives you are entitled to use in images/original instead.")
+    if input("Download? [y/N] ").strip().lower() not in ("y", "yes"):
+        die("nothing was downloaded")
+
+
+def download_items(items):
+    module = image_downloader()
+    for item in items:
+        print(f"downloading webOS {item.version} from {item.host}")
+
+        def report(event):
+            if event["event"] == "progress" and event["total"]:
+                pct = event["bytes"] * 100 // event["total"]
+                print(f"\r  {pct:3d}%  {human(event['bytes'])} / {human(event['total'])}",
+                      end="", flush=True)
+            elif event["event"] == "retry":
+                print(f"\n  retrying (attempt {event['attempt']}) ...")
+        try:
+            module.fetch(item, report)
+        except module.DownloadError as error:
+            print()
+            die(f"{error.message}\n"
+                f"Run ./webos setup {item.version} again to retry; progress is kept.\n"
+                f"Or place an archive you are entitled to use at:\n  {item.path}\n"
+                f"Expected SHA-256: {item.sha256}")
         print()
-        got = sha256_file(partial)
-        if got != sha256:
-            die(f"checksum mismatch in download; nothing was installed\n"
-                f"expected {sha256}\ngot      {got}")
 
 
-def cmd_setup(args):
-    cfg = version_cfg(args.version)
-    p = paths(args.version)
-    if pid_of(args.version):
+def prepare_version(ver):
+    """Verify the archive for `ver`, extract it and build its disk images."""
+    cfg = version_cfg(ver)
+    p = paths(ver)
+    if pid_of(ver):
         die("stop this device before running setup")
     os.makedirs(IMAGES_ORIGINAL, exist_ok=True)
     os.makedirs(IMAGES_WORK, exist_ok=True)
-
     if not os.path.exists(p["ova"]):
-        url = cfg.get("ova_url")
-        if not url:
-            die(f"no automated download for webOS {args.version}.\n"
-                f"Place an archive you are entitled to use at:\n  {p['ova']}\n"
-                f"Expected SHA-256: {cfg['ova_sha256']}\n"
-                f"Then run ./webos setup {args.version} again.")
-        download(url, p["ova"], cfg["ova_sha256"])
-    else:
-        print(f"OVA present: {p['ova']}")
+        die(f"missing {p['ova']}; run ./webos setup {ver} to download it, or place an "
+            f"archive you are entitled to use there.\nExpected SHA-256: {cfg['ova_sha256']}")
+    print(f"OVA present: {p['ova']}")
 
     print("verifying SHA-256 ...")
     got = sha256_file(p["ova"])
@@ -438,11 +472,11 @@ def cmd_setup(args):
     if not os.path.exists(vmdk):
         die(f"missing {vmdk}")
 
-    boot_iso = boot_iso_path(args.version, cfg)
+    boot_iso = boot_iso_path(ver, cfg)
     if not os.path.exists(boot_iso):
-        source_version = cfg.get("boot_iso_version", args.version)
+        source_version = cfg.get("boot_iso_version", ver)
         die(f"missing boot ISO {boot_iso}; run ./webos setup {source_version} first")
-    ensure_vga_rom(args.version)
+    ensure_vga_rom(ver)
 
     if not os.path.exists(p["base"]):
         with installed_whole(p["base"]) as partial:
@@ -457,6 +491,25 @@ def cmd_setup(args):
     else:
         print(f"working image already exists: {p['disk']} (left untouched)")
 
+
+def cmd_setup(args):
+    cfg = version_cfg(args.version)
+    if pid_of(args.version):
+        die("stop this device before running setup")
+    os.makedirs(IMAGES_ORIGINAL, exist_ok=True)
+    os.makedirs(IMAGES_WORK, exist_ok=True)
+
+    items = image_downloader().plan(Path(ROOT), args.version)
+    if items:
+        confirm_download(items, args.version, getattr(args, "yes", False))
+        for item in items:
+            download_items([item])
+            if item.version != args.version:  # the dependency is set up first
+                prepare_version(item.version)
+    source = cfg.get("boot_iso_version")
+    if source and source != args.version and not os.path.exists(boot_iso_path(args.version, cfg)):
+        prepare_version(source)  # its archive is already here but not yet extracted
+    prepare_version(args.version)
     print("\nsetup complete. next: ./webos launch", args.version)
 
 
@@ -464,7 +517,7 @@ def cmd_setup(args):
 # launch / stop
 # --------------------------------------------------------------------------
 def build_qemu_cmd(ver, headless=False, extra=(), disk=None, dev=False, audio="coreaudio",
-                   loadvm=None, offline=True, host_forwards=False, vnc_tcp=False):
+                   loadvm=None, offline=True, host_forwards=False, vnc_tcp=False, debug_forwards=False):
     cfg = version_cfg(ver)
     q = cfg["qemu"]
     p = paths(ver)
@@ -500,13 +553,17 @@ def build_qemu_cmd(ver, headless=False, extra=(), disk=None, dev=False, audio="c
     if dev:
         for channel, guest in (("touch", TOUCH_PORT), ("shell", DEV_PORT)):
             net_parts.append(f"hostfwd=unix:{p[channel].replace(chr(44), chr(44)*2)}-:{guest}")
-    if host_forwards:
-        net_parts += [f"hostfwd=tcp:127.0.0.1:{host}-:{guest}"
-                      for host, guest in cfg["port_forwards"].items()]
+    # Loopback TCP ports reachable by any account here and by web pages: SSH and the
+    # developer services are separate choices.
+    net_parts += [f"hostfwd=tcp:127.0.0.1:{host}-:{guest}"
+                  for host, guest in cfg["port_forwards"].items()
+                  if (host_forwards if guest == 22 else debug_forwards)]
     netdev = ",".join(net_parts)
 
     cmd = [
         "qemu-system-i386",
+        # QEMU would otherwise read a configuration file from beside itself.
+        "-no-user-config",
         "-name", f"webos-{ver}",
         "-M", q["machine"],
         "-cpu", q["cpu"],
@@ -574,6 +631,7 @@ def _cmd_launch_locked(args, lock_fd):
                          loadvm=getattr(args, "loadvm", None),
                          offline=not getattr(args, "online", False),
                          host_forwards=getattr(args, "host_forwards", False),
+                         debug_forwards=getattr(args, "debug_forwards", False),
                          vnc_tcp=getattr(args, "vnc_tcp", False))
     log = open(paths(args.version)["log"], "ab")
     log.write(("\n=== launch %s ===\n" % time.strftime("%Y-%m-%d %H:%M:%S")).encode())
@@ -1335,7 +1393,10 @@ def main():
 
     sub.add_parser("list").set_defaults(func=cmd_list)
 
-    s = sub.add_parser("setup"); s.add_argument("version"); s.set_defaults(func=cmd_setup)
+    s = sub.add_parser("setup"); s.add_argument("version")
+    s.add_argument("--yes", action="store_true",
+                   help="agree to the download notice for scripts (nothing is downloaded without it)")
+    s.set_defaults(func=cmd_setup)
 
     s = sub.add_parser("launch"); s.add_argument("version")
     s.add_argument("--headless", action="store_true")
@@ -1350,7 +1411,9 @@ def main():
     s.add_argument("--loadvm", help="restore a QEMU internal snapshot at startup")
     add_network_options(s)
     s.add_argument("--host-forwards", action="store_true",
-                   help="opt in to legacy SDK service forwards on loopback")
+                   help="opt in to the SSH forward (127.0.0.1:5522)")
+    s.add_argument("--debug-forwards", action="store_true",
+                   help="opt in to the developer ports on loopback (Luna bus, debugger, inspector, HTTP)")
     s.set_defaults(func=cmd_launch)
 
     s = sub.add_parser("devshell"); s.add_argument("version")

@@ -32,8 +32,10 @@ for name, v in c["versions"].items():
     for k in ("ova_sha256", "vmdk", "boot_iso", "screen", "qemu"):
         assert k in v, k
     assert "ova_url" not in v or isinstance(v["ova_url"], str), name
-# 1.4.5 is import-only: no automated third-party download link.
-assert "ova_url" not in c["versions"]["1.4.5"]
+# every profile has an HTTPS download link (consent is asked before use).
+for name, v in c["versions"].items():
+    assert v.get("ova_url", "").startswith("https://"), name
+assert c["versions"]["1.4.5"]["boot_iso_version"] == "2.2.4"
 PY
 
 echo
@@ -139,6 +141,11 @@ if python3 -m unittest discover -s tests -p 'test_backend.py' -v; then
 else
   bad "backend behavior regressions"
 fi
+if python3 -B -m unittest discover -s tests -p 'test_images.py' -v; then
+  ok "image downloader: resume, retries, limits, HTTPS only, clear (loopback server only)"
+else
+  bad "image downloader"
+fi
 if command -v clang >/dev/null 2>&1; then
   protocol_work="$(mktemp -d)"
   if clang -O1 -g -fsanitize=address,undefined tests/touch_protocol.c -o "$protocol_work/touch-protocol" && "$protocol_work/touch-protocol"; then
@@ -152,8 +159,79 @@ else
 fi
 
 echo
+echo "== bundled tools =="
+if python3 -m unittest discover -s tests -p 'test_tools.py' -v; then
+  ok "tool sources pinned and downloads verified"
+else
+  bad "tool source checks"
+fi
+
+echo
+echo "== the disk image's window =="
+dmg_art="$(mktemp -d)"
+if /usr/bin/swift scripts/make-dmg-background.swift "$dmg_art" 2>/dev/null \
+   && [ "$(sips -g pixelWidth -g pixelHeight "$dmg_art/background.png" | awk '/pixel/{printf "%s ", $2}')" = "680 540 " ] \
+   && head -c 4 "$dmg_art/background.pdf" | grep -q '%PDF' \
+   && grep -a -q '/MediaBox *\[ *0 *0 *680 *540' "$dmg_art/background.pdf"; then
+  ok "the window background is drawn, 680 x 540 points, as a PDF"
+else
+  bad "the window background is not drawn as a 680 x 540 PDF"
+fi
+rm -rf "$dmg_art"
+python3 - <<'PY' && ok "the background and the layout say what docs/OPENING.md says" || bad "the DMG background and layout disagree with the opening steps"
+art = open("scripts/make-dmg-background.swift").read()
+for words in ("Done", "Privacy & Security", "Open Anyway", "administrator", "Read Me First.txt", "Applications"):
+    assert words in art, words
+layout = open("scripts/make-dmg.sh").read()
+for words in ('background picture', '.background:background.pdf', '"Classic webOS.app" of container window', '"Applications" of container window', '{160, 120, 840, 688}'):
+    assert words in layout, words
+PY
+
+echo
+echo "== the gate runs every suite =="
+python3 - <<'PY' && ok "tests/all.sh names every suite" || bad "tests/all.sh misses a suite"
+import glob
+gate = open("tests/all.sh").read()
+# Suites that need a running guest or a person are not part of the gate; each is named here on purpose.
+not_in_the_gate = {"tests/gestures.sh", "tests/doctor.sh", "tests/all.sh"}
+suites = sorted(set(glob.glob("tests/*.sh") + glob.glob("tests/behaviour/run.sh")
+                    + glob.glob("release/test_*.py")) - not_in_the_gate)
+missing = [s for s in suites if s not in gate]
+assert not missing, missing
+for s in ("tests/run.sh", "tests/distribution.py"):
+    assert s in gate, s
+PY
+
+gate_work="$(mktemp -d)"
+touch "$gate_work/some image.dmg"
+gate_said="$(cd "$gate_work" && "$ROOT/tests/all.sh" --settings --no-build --image "some image.dmg" --logs logs 2>&1)"
+if [ "$gate_said" = "image: $(cd "$gate_work" && pwd -P)/some image.dmg
+logs: $(cd "$gate_work" && pwd -P)/logs" ] && [ ! -e "$gate_work/logs" ]; then
+  ok "tests/all.sh takes relative --image and --logs from the folder it is run in (--settings makes nothing)"
+else
+  bad "tests/all.sh relative paths: $gate_said"
+fi
+if (cd "$gate_work" && "$ROOT/tests/all.sh" --settings --no-build --image missing.dmg >/dev/null 2>&1); then
+  bad "tests/all.sh accepts a disk image that does not exist"
+else
+  ok "tests/all.sh refuses a disk image that does not exist"
+fi
+if (cd "$gate_work" && env -u WEBOS_TOOLS -u WEBOS_TOOL_SOURCES "$ROOT/tests/all.sh" --release --settings >/dev/null 2>&1); then
+  bad "tests/all.sh --release runs without the tools and their sources"
+else
+  ok "tests/all.sh --release refuses to start without WEBOS_TOOLS and WEBOS_TOOL_SOURCES"
+fi
+mkdir "$gate_work/tools" "$gate_work/sources"
+if (cd "$gate_work" && WEBOS_TOOLS="$gate_work/tools" WEBOS_TOOL_SOURCES="$gate_work/sources" "$ROOT/tests/all.sh" --release --settings >/dev/null 2>&1); then
+  ok "tests/all.sh --release starts when both are given"
+else
+  bad "tests/all.sh --release refuses although both are given"
+fi
+rm -rf "$gate_work"
+
+echo
 echo "== shell syntax =="
-for s in scripts/make-devshell-image.sh scripts/build-app.sh scripts/install-app.sh scripts/make-dmg.sh tests/gestures.sh tests/run.sh; do
+for s in scripts/make-devshell-image.sh scripts/build-app.sh scripts/install-app.sh scripts/make-dmg.sh tests/gestures.sh tests/run.sh tests/all.sh; do
   if bash -n "$s" 2>/dev/null; then ok "syntax: $s"; else bad "syntax: $s"; fi
 done
 

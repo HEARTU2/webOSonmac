@@ -32,7 +32,7 @@ PY
 ROM=$(python3 -c "import json;print(json.load(open('configs/versions.json'))['versions']['$VER']['qemu']['vga_rom'])")
 
 qmp="$log/qmp.sock"
-qemu-system-i386 -M pc -cpu qemu32 -m 512 -smp 1 \
+qemu-system-i386 -no-user-config -M pc -cpu qemu32 -m 512 -smp 1 \
   -drive "file=$TMPIMG,if=ide,format=qcow2,index=0" \
   -drive "file=$BOOT_ISO,media=cdrom,format=raw,index=2" \
   -boot order=dc -vga std -global "VGA.romfile=$ROM" \

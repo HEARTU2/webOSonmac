@@ -8,6 +8,12 @@ expects, a **low-latency WTP/1 touch transport**, and a **native macOS AppKit
 frontend** that renders the guest through a built-in RFB client. The Python
 `./webos` CLI remains the scriptable backend.
 
+The programs in the diagram (`qemu-system-i386`, `qemu-img`, `debugfs`, `e2fsck` and
+the Python that runs `./webos`) are carried inside a release of the app, in
+`Contents/Resources/Tools`, built by `scripts/tools/build.sh` from pinned source
+archives. The app uses them before any copy installed on the Mac. Run from a
+checkout, `./webos` uses the tools installed on the Mac instead.
+
 ```
 ┌──────────────────────────── macOS 15 / Apple Silicon (arm64) ────────────────────────────┐
 │                                                                                          │

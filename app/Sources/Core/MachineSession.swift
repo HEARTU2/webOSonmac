@@ -81,6 +81,8 @@ package protocol MachinePlatform: AnyObject {
     var snapshotDisk: URL { get }
     /// `qemu-img`, if it can be found.
     func imageTool() -> String?
+    /// The environment `qemu-img` runs in.
+    var toolEnvironment: [String: String] { get }
     /// Facts that must be unchanged for a saved snapshot to be restored.
     func snapshotEnvironment() throws -> [String: String]
     func snapshotMetadataURL(_ name: String) -> URL
@@ -95,6 +97,7 @@ package protocol MachinePlatform: AnyObject {
 
 extension MachinePlatform {
     package var flushSteps: [FlushStep] { [] }
+    package var toolEnvironment: [String: String] { ProcessInfo.processInfo.environment }
 }
 
 // MARK: - A running machine
@@ -178,7 +181,7 @@ package final class MachineSession: NSObject, RFBDelegate {
                                   device: ipcDirectory.lastPathComponent)
             executionLock = try VMExecutionLock(directory: namespaceDirectory, busyMessage: site.busyMessage)
             try platform.checkImages()
-            if let pid = currentPID(site), processAlive(pid) {
+            if let pid = currentPID(site), processAlive(pid, site) {
                 throw SocketError(message: "another \(site.label) VM is already running (pid \(pid))")
             }
             // Never rebuild a disk while a VM may hold it: the pid is checked first.
@@ -237,13 +240,12 @@ package final class MachineSession: NSObject, RFBDelegate {
     }
 
     private func currentPID(_ site: MachineSite) -> pid_t? {
-        guard let s = try? String(contentsOf: site.pidFile, encoding: .utf8),
-              let pid = pid_t(s.trimmingCharacters(in: .whitespacesAndNewlines)) else { return nil }
-        return pid
+        RunningMachine.pid(in: site.pidFile)
     }
 
-    private func processAlive(_ pid: pid_t) -> Bool {
-        kill(pid, 0) == 0
+    /// Whether `pid` is this machine: a number left in the pid file may belong to anything by now.
+    private func processAlive(_ pid: pid_t, _ site: MachineSite) -> Bool {
+        RunningMachine.owns(pid: pid, pidFile: site.pidFile)
     }
 
     private func connectClients() {
@@ -471,6 +473,7 @@ package final class MachineSession: NSObject, RFBDelegate {
         guard let executable = platform.imageTool() else { return false }
         p.executableURL = URL(fileURLWithPath: executable)
         p.arguments = ["snapshot", "-l", platform.snapshotDisk.path]
+        p.environment = platform.toolEnvironment
         let pipe = Pipe()
         p.standardOutput = pipe
         p.standardError = pipe
@@ -559,7 +562,13 @@ package final class MachineSession: NSObject, RFBDelegate {
         let current = try platform.snapshotEnvironment()
         let changed = current.keys.filter { saved[$0] != current[$0] }.sorted()
         guard changed.isEmpty else {
-            throw SocketError(message: "Snapshot is incompatible (\(changed.joined(separator: ", "))). Cold start and save a new snapshot.")
+            let names = changed.joined(separator: ", ")
+            // An updated app or another QEMU cannot restore the state, but the
+            // device itself starts as usual.
+            if changed.contains("qemu_binary") || changed.contains("qemu_sha256") {
+                throw SocketError(message: "This state was saved with a different emulator (\(names)), so it cannot be restored. Press Start to boot the device normally, then save a new state.")
+            }
+            throw SocketError(message: "Snapshot is incompatible (\(names)). Cold start and save a new snapshot.")
         }
     }
 

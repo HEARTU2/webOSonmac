@@ -49,72 +49,121 @@ webOS 3.0.5 (TouchPad) and webOS 1.4.5.
 | 2.2.4 | 480×800 |
 | 3.0.5 | 1024×768 |
 
-Tested on 2026-11-30 for all three: cold boot, tap, installing a package with the
-guest network blocked, data surviving stop and reset, restart, quick save and
-resume, and a named snapshot. These runs drove the app's device code directly.
+Tested on 2026-11-30 (version 0.1.0) for all three: cold boot, tap, installing a
+package with the guest network blocked, data surviving stop and reset, restart,
+quick save and resume, and a named snapshot. These runs drove the app's device
+code directly.
 Correction: on 1.4.5 the test that the guest network is blocked did not work, so
 blocking was not verified from inside a 1.4.5 guest.
 In the app window, mouse, typing, restart, the console and quitting with a device
 running were checked on 2.2.4. All on one Apple M2 with macOS 15.8.3, QEMU 11.1.3
 and e2fsprogs 1.47, with automated input.
 
-**Not yet tested:** a second or freshly set up Mac, macOS 13 or 14, the first-run
-download in the app, dragging a package onto the window, the device library
-buttons, sleep and wake, VoiceOver, and long sessions.
+For 0.2.0, with the tools carried inside the app and none from the system, the live
+run passed all 35 checks on each of 1.4.5, 2.2.4 and 3.0.5 on that Mac (made before
+the last small review fixes; the automated suites passed on the final code). The
+downloaded disk image was then tested in a clean macOS 15.6.1 virtual machine: macOS
+blocked the app at first as described below, Open Anyway opened it, the welcome guide
+created a 2.2.4 device from an imported archive, the device reached its launcher in
+about 63 seconds, the tour ran to its end, and quitting saved the guest and closed
+it. macOS raised no separate warning about the carried QEMU or Python. In that
+machine the in-app image download could not be completed because its internet
+access did not work; the real download hosts were tried separately (KNOWN_ISSUES K-33).
+
+**Not yet tested:** a second Mac, macOS 13 or 14, sound, dragging a package onto
+the window, the device library buttons, sleep and wake, VoiceOver, and long
+sessions. The app is built for Apple Silicon only.
 
 ## Download
 
 Get the disk image from the [releases page](https://github.com/HEARTU2/webOSonmac/releases),
 compare it with `SHA256SUMS.txt`, and copy **Classic webOS** to Applications.
-This version also needs tools installed with [Homebrew](https://brew.sh):
-`brew install qemu python e2fsprogs`.
+It needs an Apple Silicon Mac (there is no Intel build) and is built for macOS 13
+or later. **Nothing else has to be installed**: the app carries the tools it needs (QEMU,
+Python and the disk tools), and no Terminal commands are needed. The disk image
+also holds `Read Me First.txt`, the tools' licences and the notices.
 
 ### Opening the app the first time
 
 This app is not notarized by Apple, so macOS blocks it the first time. Continue
-only if you downloaded it from this repository's releases page.
+only if you downloaded it from this repository's releases page
+(github.com/HEARTU2/webOSonmac).
 
 1. Drag **Classic webOS** to Applications.
-2. Open it. When macOS warns that it cannot verify the app, click **Done**. Do
-   not move it to the Trash.
-3. Open **System Settings → Privacy & Security** and scroll to **Security**.
-4. Beside the message about Classic webOS, click **Open Anyway**. The button
-   stays for about an hour after step 2.
-5. Enter your login password, then confirm that you want to open it.
+2. Open it. When macOS says it cannot check the app, click **Done**. Do not move
+   it to the Trash.
+3. Open **System Settings > Privacy & Security** and scroll to **Security**.
+4. Beside the message about Classic webOS, click **Open Anyway**. The button stays
+   for about an hour after step 2.
+5. Enter the name and password of an administrator of this Mac (on a standard account,
+   ask whoever manages it). If macOS asks once more whether to open it, confirm.
 
 macOS remembers this; from then on, open the app normally. On macOS 13 or 14 you
 can instead Control-click the app, choose **Open**, then click **Open**.
 
 No **Open Anyway** button? Repeat step 2. Told the app is damaged? Delete it,
 download again and compare the checksum with `SHA256SUMS.txt`. Never turn
-Gatekeeper off. See [Apple's guidance and warning](https://support.apple.com/en-us/102445).
+Gatekeeper off. More in [docs/OPENING.md](docs/OPENING.md), and see
+[Apple's guidance and warning](https://support.apple.com/en-us/102445).
 
-## Requirements
+These steps were checked on macOS 15.6.1 only (see docs/OPENING.md).
 
-* An Apple Silicon Mac. The app is built for macOS 13 or later.
-* Xcode Command Line Tools (to build).
-* QEMU 11.1, Python 3.12 or later, e2fsprogs 1.47, and LLVM's linker to build the
-  two small guest helpers:
+### Updating from 0.1.0
+
+Your devices stay where they are and keep working. **Shut your devices down before
+updating** rather than relying on a saved state. A Quick Save state made by 0.1.0
+cannot be restored. The app says so; press **Start** to boot the device normally,
+then save a new state.
+Version 0.1.0 does not check for updates, so it cannot tell you about this one.
+
+## Using the app
+
+* **First launch.** With no devices, a welcome screen offers **Guide me** (choose
+  a version, get its image, create and start the device, then a tour of the
+  window) or **I know my way around**, which labels every control at once. Skip
+  it at any step; reopen it under **Help → Welcome**.
+* **Everyday controls** are in the main window: device, Start, Stop, Restart,
+  Screenshot, Fullscreen, Quick Save and Resume, device information and the
+  network switch. The developer shell, port forwards, named snapshots and the
+  developer console are in the closed **Advanced** section. Dropping a package
+  while the developer shell is off offers to turn it on.
+* **Images.** Choose **New Device…**. **Download Images…** can fetch any of the
+three images (2.2.4 and 3.0.5 from `github.com`, 1.4.5 from `app.box.com`; a link
+may redirect to those hosts' storage servers). Nothing is downloaded until you
+have seen each file's size and host and chosen **Download**; the images are
+proprietary Palm/HP software and downloading gives you no rights to them. Or
+import an archive you obtained yourself. The app checks SHA-256 before use and
+builds the device, keeps the verified file for reuse, and **Delete Downloaded
+Files…** removes it again. If a link has disappeared, importing still works.
+Sources and checksums are in
+[docs/IMAGE_ACQUISITION.md](docs/IMAGE_ACQUISITION.md). The 1.4.5 device also
+needs the 2.2.4 boot image; both are downloaded together.
+
+## Building from source (developers)
+
+None of this is needed to use a release. A checkout builds the app and runs the
+command line with tools installed on your Mac:
+
+* An Apple Silicon Mac with the Xcode Command Line Tools.
+* QEMU 11.1, Python 3.12 or later, e2fsprogs 1.47, and LLVM's linker for the two
+  small guest helpers:
 
   ```sh
   brew install qemu python e2fsprogs lld
   ```
-
-## Build and run
 
 ```sh
 ./scripts/build-app.sh
 open "app/build/WebOS Emulator.app"
 ```
 
-On first launch choose **New Device…**. For 2.2.4 and 3.0.5 the app can download
-the community archive; any version can import an archive you obtained yourself.
-The app checks SHA-256 and builds the device. Sources and checksums are in
-[docs/IMAGE_ACQUISITION.md](docs/IMAGE_ACQUISITION.md). The 1.4.5 device is
-import-only and also needs the 2.2.4 boot image.
-
-The app is signed locally only and is not notarized. A copy you build yourself is
-not quarantined, so macOS should open it normally.
+An app built this way uses the tools installed on your Mac and is signed locally
+only; a copy you build yourself is not quarantined, so macOS should open it
+normally. To build an app that carries its tools, as a release does, build them
+first from the pinned sources (also needs `meson`, `ninja` and `pkg-config`):
+`scripts/tools/fetch.py` downloads and checks the source archives,
+`scripts/tools/build.sh` builds the tools, and `WEBOS_TOOLS=<prefix>
+scripts/build-app.sh` bundles them with their licences.
 
 ### Command line
 
@@ -139,12 +188,23 @@ not quarantined, so macOS should open it normally.
 * **The guest has no network unless you allow it** (a checkbox in the app,
   `--online` on the command line). webOS is long out of support; do not use it for
   anything sensitive.
+* **The app looks for a newer release when it opens, including the first time.** It asks GitHub for the
+  list of releases (the only thing it sends is that request, under the name
+  `webOSonmac`: nothing about you or your Mac, though like any web request it
+  reveals your network address to GitHub), and if there is a newer one it shows
+  a notice you can close, skip or follow to the release page. It never downloads or
+  installs anything by itself. The first check runs as the app first opens,
+  before the welcome screen with its checkbox appears. Switch it off with the checkbox on the welcome
+  screen or in Preferences; **Check for Updates…** in the app menu asks on
+  demand. Details: [SECURITY.md](SECURITY.md#network-requests). Version 0.1.0 does not
+  check, so it cannot announce this release.
 * **The developer shell is off by default.** It is a root shell inside the guest
   with no password, needed for the console and package installation. It is
   reachable only through a private socket belonging to your user account.
 * Quick Resume restores a saved machine state. It is not a faster boot.
 * One device runs at a time. A cold boot takes about 40–55 seconds.
-* Host audio does not work with QEMU 11.1.3.
+* Sound: host audio was blocked with Homebrew's QEMU build and is unverified with
+  the QEMU the app carries (K-10, K-34).
 
 More: [changelog](CHANGELOG.md), [opening the app](docs/OPENING.md),
 [known issues](KNOWN_ISSUES.md), [security](SECURITY.md),
@@ -154,14 +214,13 @@ More: [changelog](CHANGELOG.md), [opening the app](docs/OPENING.md),
 ## Tests
 
 ```sh
-./scripts/build-app.sh
-./tests/run.sh
-./tests/native.sh
-./tests/runtime.sh --no-build
-./tests/behaviour/run.sh
+./tests/all.sh
 ```
 
-None of these starts a webOS guest or touches your devices.
+`tests/all.sh` builds the app, then runs every suite, one at a time, and fails if
+any fails (`--no-build` uses the app already built); see its
+header for the folder of tool sources and the other options. None of the suites
+starts a webOS guest or touches your devices.
 
 ## Reporting problems
 

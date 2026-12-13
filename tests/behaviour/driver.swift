@@ -131,8 +131,14 @@ do {
     try library.reset(alpha)
     try library.remove(unnamed)
     let pid = try library.paths(beta).pidFile
-    try String(getpid()).write(to: pid, atomically: true, encoding: .utf8)
+    // A running device is a process started with -pidfile naming the device's file.
+    let liveProcess = Process(); liveProcess.executableURL = URL(fileURLWithPath: "/bin/bash")
+    liveProcess.arguments = ["-c", "sleep 30; :", "bash", "-pidfile", pid.path]
+    try liveProcess.run()
+    try String(liveProcess.processIdentifier).write(to: pid, atomically: true, encoding: .utf8)
+    for _ in 0..<50 where RunningMachine.running(pidFile: pid) == nil { Thread.sleep(forTimeInterval: 0.05) }
     attempt("remove running device") { try library.remove(beta); return "removed" }
+    liveProcess.terminate(); liveProcess.waitUntilExit()
     try fm.removeItem(at: pid)
     attempt("import") { "\(try library.migrate(from: library.location(gamma.id))) imported" }
     let bad = work.appendingPathComponent("bad.ova")

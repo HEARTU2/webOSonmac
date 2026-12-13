@@ -19,7 +19,10 @@ import sys
 import threading
 
 ARGS = sys.argv[1:]
-TRACE = os.environ["TRACE_DIR"]
+# The app gives its machine no setting it was not told to pass, so the folder is
+# named in a file beside this program rather than in the environment.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "trace-dir")) as _named:
+    TRACE = _named.read().strip()
 SCREENS = {"webos-1.4.5": (320, 480), "webos-2.2.4": (480, 800), "webos-3.0.5": (1024, 768)}
 
 

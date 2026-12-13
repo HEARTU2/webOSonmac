@@ -39,6 +39,10 @@ package struct VersionProfile: Decodable {
     package let screen: ScreenInfo
     package let qemu: QemuInfo
     package let port_forwards: [String: Int]
+    /// The ports of `port_forwards` that reach the guest's SSH server, and the rest
+    /// (Luna bus, debugger, inspector, HTTP): those are developer services, offered apart.
+    package var sshForwards: [String: Int] { port_forwards.filter { $0.value == 22 } }
+    package var debugForwards: [String: Int] { port_forwards.filter { $0.value != 22 } }
 }
 
 package struct VersionConfig: Decodable {

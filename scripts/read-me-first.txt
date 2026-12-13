@@ -1,0 +1,44 @@
+EXPERIMENTAL PROJECT - USE AT YOUR OWN RISK
+
+webOS on macOS is not a finished or supported product. Expect defects,
+crashes and possible data loss. Do not keep anything you care about only
+inside a guest, and do not enter personal accounts or passwords in webOS.
+It is provided as is, without warranty of any kind (see Licence.txt).
+
+
+OPENING CLASSIC WEBOS THE FIRST TIME
+
+This app is not notarized by Apple, so macOS blocks it the first time.
+Continue only if you downloaded it from github.com/HEARTU2/webOSonmac.
+
+1. Drag Classic webOS to Applications.
+2. Open it. When macOS says it cannot check the app, click Done. Do not
+   move it to the Trash.
+3. Open System Settings > Privacy & Security and scroll to Security.
+4. Beside the message about Classic webOS, click Open Anyway. The button
+   stays for about an hour after step 2.
+5. Enter the name and password of an administrator of this Mac (on a
+   standard account, ask whoever manages it). If macOS asks once more
+   whether to open it, confirm.
+
+macOS remembers this; from then on, open the app normally. On macOS 13 or 14
+you can instead Control-click the app, choose Open, then click Open.
+
+No Open Anyway button? Repeat step 2.
+Told the app is damaged? Delete it, download again and compare the checksum
+in SHA256SUMS.txt on the releases page. Never turn Gatekeeper off.
+
+Apple's guidance and warning: https://support.apple.com/en-us/102445
+
+These steps were checked on macOS 15.6.1 only.
+
+
+NOTHING ELSE TO INSTALL
+
+This version carries the tools it needs (QEMU, Python and disk tools). You do
+not need Homebrew or Terminal. No webOS software is included: the app helps
+you download or import the webOS images, after you agree.
+
+If you are updating from 0.1.0, shut your devices down before replacing the
+app. A Quick Save state made by 0.1.0 cannot be restored. The app says so;
+press Start to boot the device normally, then save a new state.

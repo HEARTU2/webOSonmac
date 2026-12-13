@@ -22,7 +22,7 @@ mkdir -p "$WORK/bin/Runtime/configs" "$WORK/bin/Runtime/scripts" "$WORK/bin/Runt
 # The same runtime resources the app bundle carries (see scripts/build-app.sh).
 cp "$ROOT/webos" "$WORK/bin/Runtime/webos"
 cp "$ROOT/configs/versions.json" "$WORK/bin/Runtime/configs/"
-for SCRIPT in guest_image.py patch-vgabios.py build-vgabios.sh make-devshell-image.sh build-touchinject.sh patch-touchpanel.py overlay-guard.py; do
+for SCRIPT in guest_image.py image_download.py patch-vgabios.py build-vgabios.sh make-devshell-image.sh build-touchinject.sh patch-touchpanel.py overlay-guard.py; do
   cp "$ROOT/scripts/$SCRIPT" "$WORK/bin/Runtime/scripts/"
 done
 cp "$ROOT/guest/touchinject.c" "$ROOT/guest/touchshim.c" "$WORK/bin/Runtime/guest/"
@@ -33,6 +33,7 @@ cp "$ROOT/guest/build/touchinject" "$ROOT/guest/build/libwebos_touchshim.so" "$W
 chmod -R u+rwX,go=rX "$WORK/bin/Runtime"  # nor on how the checkout was made
 cp "$HERE/fake_machine.py" "$WORK/machine/qemu-system-i386"
 chmod 700 "$WORK/machine/qemu-system-i386"
+printf '%s' "$WORK/trace" > "$WORK/machine/trace-dir"
 
 SOURCES=()
 while IFS= read -r file; do SOURCES+=("$file"); done \

@@ -15,7 +15,8 @@ swiftc -swift-version 5 -target arm64-apple-macosx13.0 -framework Cocoa -parse-a
   "$ROOT/app/Sources/App/QuitWhenIdle.swift" "$ROOT/tests/quit_when_idle.swift" \
   -o "$TEST_DIR/quit-when-idle"
 "$TEST_DIR/quit-when-idle"
-swiftc -swift-version 5 -target arm64-apple-macosx13.0 -framework Cocoa -parse-as-library \
-  "$ROOT/app/Sources/App/Console.swift" "$ROOT/app/Sources/App/EditMenu.swift" "$ROOT/tests/interface.swift" \
+swiftc -swift-version 5 -target arm64-apple-macosx13.0 -package-name webos -framework Cocoa -parse-as-library \
+  "$ROOT/app/Sources/App/AdvancedSection.swift" "$ROOT/app/Sources/Core/Welcome.swift" "$ROOT/app/Sources/App/Console.swift" "$ROOT/app/Sources/App/EditMenu.swift" \
+  "$ROOT/app/Sources/App/ErrorAlert.swift" "$ROOT/app/Sources/App/TourOverlay.swift" "$ROOT/app/Sources/App/TourStops.swift" "$ROOT/tests/interface.swift" \
   -o "$TEST_DIR/interface"
 "$TEST_DIR/interface"

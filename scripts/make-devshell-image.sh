@@ -33,9 +33,18 @@ mkdir -p "$(dirname "$DEST")"
 WORK="$(mktemp -d "$(dirname "$DEST")/.webos-overlay.XXXXXX")"
 OUT="$WORK/overlay.qcow2"
 trap 'rm -rf "$WORK"' EXIT
-export PATH="$PATH:/opt/homebrew/opt/e2fsprogs/sbin"
+# An app that carries its tools has put them on PATH, and nothing installed may
+# stand in for them. Developers use Homebrew's e2fsprogs.
+if [ -z "${WEBOS_BUNDLED_TOOLS:-}" ]; then
+  export PATH="$PATH:/opt/homebrew/opt/e2fsprogs/sbin"
+fi
 
 if [ ! -x "$ROOT/guest/build/touchinject" ] || [ ! -f "$ROOT/guest/build/libwebos_touchshim.so" ]; then
+  # The app comes with them; building them takes compilers installed separately.
+  if [ -n "${WEBOS_BUNDLED_TOOLS:-}" ]; then
+    echo "Reinstall the app: a guest helper in guest/build is missing from it." >&2
+    exit 1
+  fi
   "$ROOT/scripts/build-touchinject.sh"
 fi
 

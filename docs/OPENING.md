@@ -3,15 +3,16 @@
 webOS on macOS is an **experimental project**, provided as is and without
 warranty. The app is not notarized by Apple, so macOS blocks a downloaded copy
 the first time. Continue only if you downloaded it from this project's
-[releases page](https://github.com/HEARTU2/webOSonmac/releases).
+[releases page](https://github.com/HEARTU2/webOSonmac/releases) (github.com/HEARTU2/webOSonmac).
 
 1. Drag **Classic webOS** to Applications.
-2. Open it. When macOS warns that it cannot verify the app, click **Done**. Do
-   not move it to the Trash.
-3. Open **System Settings → Privacy & Security** and scroll to **Security**.
-4. Beside the message about Classic webOS, click **Open Anyway**. The button
-   stays for about an hour after step 2.
-5. Enter your login password, then confirm that you want to open it.
+2. Open it. When macOS says it cannot check the app, click **Done**. Do not move
+   it to the Trash.
+3. Open **System Settings > Privacy & Security** and scroll to **Security**.
+4. Beside the message about Classic webOS, click **Open Anyway**. The button stays
+   for about an hour after step 2.
+5. Enter the name and password of an administrator of this Mac (on a standard account,
+   ask whoever manages it). If macOS asks once more whether to open it, confirm.
 
 macOS remembers this; from then on, open the app normally. On macOS 13 or 14 you
 can instead Control-click the app, choose **Open**, then click **Open**.
@@ -23,10 +24,15 @@ can instead Control-click the app, choose **Open**, then click **Open**.
   checksum with `SHA256SUMS.txt` on the releases page.
 * Never turn Gatekeeper off.
 
-Version 0.1.0 also needs tools installed with [Homebrew](https://brew.sh):
-`brew install qemu python e2fsprogs`.
+Nothing else has to be installed: the app carries the tools it needs.
 
-These steps follow Apple's guidance and have not been checked on a freshly set up
-Mac for this app, so the wording of macOS warnings may differ. Read
+Checked on 2026-12-11 on a clean macOS 15.6.1 virtual machine, with the disk image
+downloaded in Safari inside it: opening the app gave the warning "Classic webOS"
+Not Opened ("Apple could not verify ... is free of malware ...") with the buttons
+**Done** and **Move to Trash**; **System Settings > Privacy & Security** then
+showed "Classic webOS was blocked to protect your Mac." with **Open Anyway**, which
+asked for an administrator name and password, and the app opened. The macOS 13 and
+14 path (Control-click, Open) was not tried. The wording of macOS warnings can
+change with a macOS update. Read
 [Apple's guidance and warning](https://support.apple.com/en-us/102445) before
 overriding a security setting.

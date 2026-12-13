@@ -7,6 +7,7 @@
       "priority": "historical",
       "family": "webos1",
       "archive_type": "zip",
+      "ova_url": "https://app.box.com/index.php?rm=box_download_shared_file&shared_name=sqfjo7amkptfih9y2poshjy0lzlbac5o&file_id=f_47314502497",
       "ova_filename": "SDK 1.4.5.465.vmdk.zip",
       "ova_sha256": "43ee680bf6859664070143769853574bc52cf980d5392828137ab80c31c55fbe",
       "ova_size": 164460248,
@@ -40,7 +41,7 @@
       },
       "notes": [
         "Genuine Palm webOS 1.4.5 SDK emulator disk, preserved by the independent webOS Archive community project.",
-        "Manual import only: this profile has no automated download URL. Supply an archive you are entitled to use; the SHA-256 above is the expected file.",
+        "Setup can download this archive from the public share the project listed before 0.1.0, after you agree to the notice; or import a file you are entitled to use. The SHA-256 above is the expected file.",
         "The archive contains only the bootable data disk; the setup reuses the 2.2.4 SDK GRUB boot ISO as a host-side boot shim.",
         "Requires VBE mode 0x160 patched to 320x480x32; the original Pre Launcher was verified at 320x480."
       ]

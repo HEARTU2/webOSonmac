@@ -148,11 +148,119 @@ def flush(settles):
         assert sent == [["alt", "sysrq", "s"], ["alt", "sysrq", "u"]], sent
     return peer
 
+def read_request(c):
+    data = b""
+    while b"\r\n\r\n" not in data:
+        chunk = c.recv(4096)
+        if not chunk:
+            break
+        data += chunk
+    head = data.split(b"\r\n\r\n")[0].decode("latin-1").split("\r\n")
+    headers = [tuple(line.split(": ", 1)) for line in head[1:]]
+    return head[0], headers
+
+def respond(c, status, body=b"", headers=(), declared=None):
+    reason = {200: "OK", 301: "Moved Permanently", 403: "Forbidden", 404: "Not Found"}[status]
+    lines = [f"HTTP/1.1 {status} {reason}", f"Content-Length: {len(body) if declared is None else declared}", "Connection: close"]
+    lines += [f"{k}: {v}" for k, v in headers]
+    c.sendall(("\r\n".join(lines) + "\r\n\r\n").encode() + body)
+
+def update_fetch(kind):
+    """The update check against a loopback server: what it sends, and how it takes each kind of answer."""
+    seen = []
+    def handle(c, port):
+        c.settimeout(5)
+        line, headers = read_request(c)
+        seen.append((line, headers))
+        if kind == "ok":
+            respond(c, 200, b'[{"tag_name":"v0.3.0"}]', [("Content-Type", "application/json; charset=utf-8")])
+        elif kind == "status":
+            respond(c, 404, b"{}")
+        elif kind == "rate-limited":
+            respond(c, 403, b'{"message":"API rate limit exceeded"}')
+        elif kind == "redirect-away":
+            respond(c, 301, b"", [("Location", f"http://localhost:{port}/elsewhere")])
+        elif kind == "redirect-same-host":
+            if len(seen) == 1:
+                respond(c, 301, b"", [("Location", f"http://127.0.0.1:{port}/repositories/1/releases")])
+            else:
+                respond(c, 200, b"[]")
+        elif kind == "oversize":
+            # Streams more than a megabyte and keeps going: the client must stop reading.
+            c.sendall(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: application/json\r\n\r\n")
+            sent = 0
+            try:
+                while sent < 64 * 1024 * 1024:
+                    c.sendall(b" " * 65536)
+                    sent += 65536
+            except OSError:
+                pass
+            assert sent < 16 * 1024 * 1024, f"the client kept reading: {sent} bytes"
+        elif kind == "oversize-declared":
+            respond(c, 200, b"[]", [("Content-Type", "application/json")], declared=50_000_000)
+            time.sleep(1.5)
+        elif kind == "timeout":
+            time.sleep(2)
+    listener = socket.socket(socket.AF_INET)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen()
+    port = listener.getsockname()[1]
+    failures = []
+    def serve():
+        listener.settimeout(8)
+        try:
+            while True:
+                c, _ = listener.accept()
+                try:
+                    handle(c, port)
+                except (OSError, AssertionError) as exc:
+                    if isinstance(exc, AssertionError):
+                        failures.append(exc)
+                finally:
+                    c.close()
+        except OSError:
+            pass
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    subprocess.run([binary, "update-fetch", kind, str(port)], check=True, timeout=20)
+    listener.close()
+    thread.join(10)
+    assert not failures, failures
+    return seen, port
+
+seen, port = update_fetch("ok")
+line, headers = seen[0]
+names = [k.lower() for k, _ in headers]
+print("REQUEST", line, headers)
+assert line == "GET /repos/HEARTU2/webOSonmac/releases HTTP/1.1", line
+assert len(seen) == 1
+assert dict(headers)["User-Agent"] == "webOSonmac" and dict(headers)["Accept"] == "application/vnd.github+json"
+assert dict(headers)["Host"] == f"127.0.0.1:{port}"
+for forbidden in ["cookie", "authorization", "referer", "origin", "proxy-authorization", "if-none-match", "if-modified-since", "cache-control", "pragma", "dnt", "from"]:
+    assert forbidden not in names, f"the request carries {forbidden}"
+assert all(not n.startswith("x-") for n in names), names
+# The stack adds Connection itself; Accept-Language and Accept-Encoding are set by the app to fixed
+# words, because the system's own would name the person's languages and this macOS's encodings.
+extra = sorted(set(names) - {"host", "accept", "user-agent", "accept-language", "accept-encoding", "connection"})
+assert not extra, f"the request carries more than method, path, host, accept and user agent: {extra}"
+assert dict(headers)["Accept-Language"] == "en" and dict(headers)["Accept-Encoding"] == "identity", headers
+assert dict(headers)["Connection"] in ("keep-alive", "close"), headers
+assert len(names) == len(set(names)), "a header is repeated"
+print("PASS the update request carries only method, path, host, Accept, the user agent webOSonmac and fixed words for language, encoding and connection")
+for kind in ["status", "rate-limited", "redirect-away", "redirect-same-host", "oversize", "oversize-declared", "timeout"]:
+    seen, _ = update_fetch(kind)
+    if kind == "redirect-away":
+        assert len(seen) == 1, "the redirect was followed to another host"
+    print(f"PASS update fetch: {kind}")
+
+run("updates")
 run("ipc")
 run("ipc-system-base")
 run("execution-lock")
 run("geometry")
 run("scroll")
+run("welcome")
+run("download-events")
 keymap()
 run("touch-disconnect", touch, unix=True)
 run("touch-ping", touch_ping, unix=True)

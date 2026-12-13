@@ -37,7 +37,7 @@ SeaBIOS silently discards a PCI option ROM whose bytes do not sum to 0 mod 256.
 ## K-07 SDK emulator limitations inherited from the vendor
 
 No accelerometer, Bluetooth, camera, real gesture area, multi-touch, video, or
-Wi-Fi UI. HTTPS is unavailable in the guest. Audio is not blocked (K-10).
+Wi-Fi UI. HTTPS is unavailable in the guest. Guest audio is not a vendor limitation (see K-10).
 
 ## K-08 ARM PDK applications cannot run
 
@@ -57,15 +57,21 @@ to close, so unsaved work inside an app is still lost; closing the lid, a crash
 or `kill` still cuts the power. The next boot may report orphaned inodes for
 files that were open, which is normal.
 
-## K-10 Host CoreAudio output is blocked by the installed QEMU build
+## K-10 Host CoreAudio output was blocked with Homebrew's QEMU build
 
 `snd-intel8x0` binds to QEMU's AC'97, `aplay` exits 0, and QEMU's `wav` backend
 captures real PCM. macOS reports working built-in speakers, and the native app
-requests `-audiodev coreaudio`. However QEMU 11.1.3 fails voice initialization
+requests `-audiodev coreaudio`. However Homebrew's QEMU 11.1.3 build fails voice initialization
 with `Can not open 'ac97.pi' (no host audio driver)` in a two-second QEMU-only
 smoke test, outside the app. Mixing-engine, fixed-settings, buffer-count and
 buffer-length variants fail identically. Physical host output is therefore
 **BLOCKED at the host backend**, not verified.
+
+The QEMU that the app carries is also 11.1.3, built with Core Audio. In a run on
+the bundled tools it logged only `Can not open 'ac97.pi'/'ac97.mc' (no host audio
+driver)`: that driver has no recording, so those two voices cannot open. No error
+was seen for playback, but sound was never listened to, so it stays unverified
+(see K-34).
 
 ## K-11 (resolved) webOS 3.0.5 input overlay
 
@@ -140,10 +146,11 @@ hold remained unavailable. It was not promoted to production. No Luna gesture
 threshold was changed. Card stacking and rearrangement remain unverified and are
 documented as partial, not approximated.
 
-## K-18 (resolved as diagnosis) Native app CoreAudio path is blocked
+## K-18 (resolved as diagnosis) Native app CoreAudio path was blocked with Homebrew's QEMU
 
 The app correctly launches QEMU with `-audiodev coreaudio`. The failure is below
-the app: the installed QEMU backend cannot initialize AC'97 voices (K-10).
+the app: Homebrew's QEMU build could not initialize AC'97 voices (K-10). With the
+QEMU the app carries, host audio is unverified (K-10, K-34).
 Physical speaker, notification, music, resume and sleep/wake listening tests
 remain **NOT TESTED** until the backend is fixed or replaced.
 
@@ -238,3 +245,112 @@ The live test asks the guest to download from the host and expects failure. The
 not the network is blocked. The 0.1.0 release first reported this check as passed
 for all three versions. The network setting is the same for every version, but do
 not rely on it for 1.4.5 until a working check confirms it.
+
+## K-32 A third-party download link can disappear
+
+The three webOS images are fetched from third-party hosts (`github.com` for 2.2.4
+and 3.0.5, `app.box.com` for 1.4.5), not from a service this project controls. A
+host can remove a file, change its link, ask for a sign-in or slow the transfer
+down at any time. When that happens the download says what went wrong and nothing
+is installed. What had been received is kept, so **Retry** carries on from there
+once the link works. **Import SDK Archive…** always works with a file you already
+have, and a file you imported or downloaded earlier is reused without a new
+download. The expected size and SHA-256 of each file are in
+`configs/versions.json`.
+
+A server that sends data very slowly but steadily can hold a download open for a
+long time: each read has a time limit, the download as a whole has none. **Cancel**
+stops it at any time, and what was received is kept for **Retry**.
+
+## K-33 Downloads from the real hosts
+
+The downloader (resume, retries, size and HTTPS rules, SHA-256) was tested against
+a server on this Mac for the automated suites. On 2026-12-11 the project owner
+approved one real download of each image, made with the downloader program itself
+on the development Mac (macOS 15.8.3) and a normal home network:
+
+* `github.com` answered the 2.2.4 and 3.0.5 links with a redirect (302) to
+  `release-assets.githubusercontent.com`; `app.box.com` answered the 1.4.5 link
+  with a redirect (302) to `public.boxcloud.com`.
+* All three used HTTPS with certificates the system accepted, and answered a
+  request for a byte range with 206 (partial content), so resuming should work.
+* Each file arrived at its expected size (164,460,248, 228,619,776 and 230,302,720
+  bytes) and every SHA-256 matched the one in `configs/versions.json`.
+
+What this does not cover: the **Download Images…** button in the app window was not
+completed on a working network. In the clean macOS 15 virtual machine used for the
+first-open test, that machine's own internet access did not work (name lookups
+failed), so the button ended with its message "The download did not finish" and
+the choices Retry, Import SDK Archive… and Close, which is the intended behaviour.
+The same archive, put in that machine through Safari, was imported with **Import
+SDK Archive…** and a 2.2.4 device was created and started. The hosts can change
+or remove these files at any time (K-32).
+
+## K-34 Only Apple Silicon and macOS 15 have been tried; sound is unverified
+
+The app and its tools are built for Apple Silicon (arm64) only: there is no Intel
+build. They are built for macOS 13 or later, but no run has been made on macOS 13
+or 14, and the tested system is macOS 15 on one Mac. Sound has not been listened
+to (see K-10), whatever the build's audio driver reports.
+
+## K-35 The developer shell stays on if the restart after a package drop fails
+
+Dropping a package while the developer shell is off asks **Turn On and Restart**.
+On confirming, the app switches the developer shell on, saves that choice and
+restarts the device to install the package. If the device then fails to start, the
+package is not installed, but the shell setting stays on and is remembered, and the
+Advanced section that shows it may be closed. The shell is a root shell inside the
+guest with no password, reachable by programs running as your user (see
+`SECURITY.md`). Open **Advanced** and clear **Developer root shell** to turn it off
+again.
+
+A second package dropped while the device is restarting to turn the developer
+shell on gets **Start the emulator first.** and is not installed: the device is
+not running at that moment. Drop it again once the device is running.
+
+## K-36 A device started from the command line in a Cocoa window can boot very slowly
+
+`./webos launch` without `--headless` opens QEMU's own Cocoa window. In tests, a
+device whose window was not on the screen sometimes booted very slowly. The cause
+is not known (App Nap was suspected, not proven). The app starts QEMU without a
+window and was not seen to be affected; use `./webos launch --headless` or the app
+for unattended runs.
+
+## K-37 A device breaks if its data folder moves
+
+Each device's disks refer to their templates by absolute path, and the device folder
+holds links to them. If the account's folder is renamed or the data is moved to
+another user name or volume, those paths no longer lead anywhere and the devices do
+not start. The data is still in `~/Library/Application Support`; there is no
+documented recovery yet, and no check at start that says what went wrong in plain
+words. Do not rename or move that folder.
+
+## K-38 Delete Downloaded Files… leaves some large files
+
+It removes the archives and `.partial` files the app downloaded or imported. It
+leaves an archive that failed its checksum and was set aside as `….rejected-<id>`,
+and the extracted copies under `images/work/`. They can be several hundred megabytes
+each; delete them in Finder if you need the space. A test pins that the command
+touches nothing else in the folder.
+
+## K-39 Removed and reset devices are kept, and their size is not shown
+
+Removing or resetting a device moves its folder aside instead of deleting it, so a
+mistake can be undone. Those folders are not listed anywhere in the app and are
+never emptied, so they add up (a booted device is a few gigabytes). They are in the
+`Removed Devices` folder of the app's data folder; delete them in Finder when you are sure.
+
+## K-40 Downloads trust the system certificate file, not the Keychain, and ignore proxy settings
+
+The bundled Python checks HTTPS certificates against `/private/etc/ssl/cert.pem`. A
+root certificate added only to the Keychain (for example by a company that inspects
+TLS traffic) is not trusted, and a root you distrusted in the Keychain still is.
+Programs the app starts also do not receive `http_proxy`, `https_proxy` or similar
+settings. On such a network the download fails with a message; use **Import SDK
+Archive…** with the file downloaded another way.
+
+## K-41 SHA256SUMS.txt does not protect against a replaced release
+
+`SHA256SUMS.txt` is on the same release page as the files it lists, so it catches a
+damaged or mistyped download, not a release page that someone else controls.
+Release files are not signed, and the app is not notarized.

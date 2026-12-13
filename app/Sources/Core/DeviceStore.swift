@@ -173,7 +173,7 @@ package final class DeviceStore {
     package func requireStopped(_ device: DeviceRecord, disks: () throws -> [URL]) throws {
         let state = location(device.id).appendingPathComponent("state")
         for file in (try? fm.contentsOfDirectory(at: state, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "pid" {
-            if let value = try? String(contentsOf: file), let pid = Int32(value.trimmingCharacters(in: .whitespacesAndNewlines)), kill(pid, 0) == 0 {
+            if let pid = RunningMachine.running(pidFile: file) {
                 throw RuntimeError(message: "Stop this device before changing its storage (PID \(pid)).")
             }
         }
@@ -245,12 +245,22 @@ package final class DeviceStore {
         let pipe = Pipe(); p.standardOutput = pipe; p.standardError = pipe
         try p.run()
         var data = Data()
+        var undelivered = Data()  // the start of a character whose end has not arrived yet
         while true {
             let chunk = pipe.fileHandleForReading.availableData
             if chunk.isEmpty { break }
             data.append(chunk)
-            if let output { output(String(decoding: chunk, as: UTF8.self)) }
+            if let output {
+                // A chunk can end inside a multi-byte character: pass on whole characters only.
+                undelivered.append(chunk)
+                var keep = 0
+                while keep < 3, keep < undelivered.count, String(data: undelivered.dropLast(keep), encoding: .utf8) == nil { keep += 1 }
+                if String(data: undelivered.dropLast(keep), encoding: .utf8) == nil { keep = 0 }
+                output(String(decoding: undelivered.dropLast(keep), as: UTF8.self))
+                undelivered = Data(undelivered.suffix(keep))
+            }
         }
+        if let output, !undelivered.isEmpty { output(String(decoding: undelivered, as: UTF8.self)) }
         p.waitUntilExit()
         let text = String(decoding: data, as: UTF8.self)
         guard p.terminationStatus == 0 else { throw RuntimeError(message: "\(name) failed (\(p.terminationStatus)):\n\(String(text.suffix(6000)))") }

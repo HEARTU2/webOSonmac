@@ -13,21 +13,28 @@ not inherit their vendor-library instruction patches.
 
 | Item | Value |
 |---|---|
-| Preserved source | Independent webOS Archive community project (manual acquisition) |
+| Preserved source | Independent webOS Archive community project; the copy the app downloads is a public share on `app.box.com` |
 | File | `SDK 1.4.5.465.vmdk.zip` |
 | Size | 164,460,248 bytes |
 | SHA-256 | `43ee680bf6859664070143769853574bc52cf980d5392828137ab80c31c55fbe` |
 | Disk | `nova-cust-image-sdk1457.vmdk`, 800 MiB virtual |
 | Guest kernel | Linux 2.6.26, `/boot/bzImage-2.6.26` |
 
-This project does not link to or automate a 1.4.5 download. Obtain an archive
-you are entitled to use, place it at `images/original/SDK 1.4.5.465.vmdk.zip`,
-and verify the SHA-256 above before running setup.
+The app and `./webos setup 1.4.5` can download this archive from a public share
+on `app.box.com` (it may redirect to that host's storage servers) after you have
+seen the size and host and agreed. They say that the files are proprietary
+Palm/HP software hosted by a third party, that downloading gives you no rights to
+them, and that you should continue only if you are entitled to use them. The
+SHA-256 above is checked before the file is used. A third-party link can
+disappear; if it does, nothing is installed and you can obtain an archive you
+are entitled to use, place it at `images/original/SDK 1.4.5.465.vmdk.zip` (or
+choose Import SDK Archive… in the app), and verify the SHA-256 above.
 
 The archive contains only the data disk. Its MBR has GRUB stage 1 but the image
 contains no `/boot/grub` stage-2 files, so it does **not** self-boot. The profile
-reuses the original webOS 2.2.4 SDK GRUB boot ISO as a host-side boot shim. Run
-`./webos setup 2.2.4` before `./webos setup 1.4.5`.
+reuses the original webOS 2.2.4 SDK GRUB boot ISO as a host-side boot shim. The
+2.2.4 image is therefore needed too: choosing 1.4.5 downloads both under one
+consent, preparing 2.2.4 first.
 
 This dependency is documented rather than hidden or replaced with a new
 bootloader. Both original images remain local and proprietary; neither is
@@ -42,7 +49,7 @@ redistributed.
 | Boot | shared SDK GRUB ISO, `-boot order=dc` |
 | Video | `stdvga` + SeaVGABIOS mode 0x160 patched to 320×480×32 |
 | Network | PCnet32, QEMU user net |
-| Audio device | AC'97 (host audio remains blocked by QEMU CoreAudio, K-10) |
+| Audio device | AC'97 (host audio was blocked with Homebrew's QEMU build and is unverified with the QEMU the app carries, K-10, K-34) |
 | USB tablet | omitted; 1.4.5 touch remains on the WTP/virtual-device path |
 
 ## Input compatibility
@@ -73,7 +80,7 @@ A mouse click in the app window opened the Launcher on 2026-11-29 (see K-26 in
 ## Commands
 
 ```sh
-./webos setup 2.2.4              # provides the shared SDK boot ISO
+./webos setup 2.2.4              # provides the shared SDK boot ISO (1.4.5 setup does this too)
 ./webos setup 1.4.5              # verify/download/extract/convert the archive
 ./webos devshell 1.4.5           # build the version-specific overlay and run
 ./webos touch-info 1.4.5

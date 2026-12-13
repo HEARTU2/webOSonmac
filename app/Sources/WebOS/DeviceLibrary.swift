@@ -60,7 +60,10 @@ package final class DeviceLibrary {
         // Names relative to the folder, so that they stay right when it is reached
         // through a symbolic link. Links inside it are not followed.
         for relative in try fm.subpathsOfDirectory(atPath: runtime.resolvingSymlinksInPath().path).sorted() {
-            guard relative == "webos" || ["configs/", "scripts/", "guest/"].contains(where: { relative.hasPrefix($0) }) else { continue }
+            // From configs/ only the profiles: a display ROM there (built in a working copy)
+            // would stand where each device's own ROM is copied in.
+            guard ["webos", "configs/versions.json"].contains(relative)
+                    || ["scripts/", "guest/"].contains(where: { relative.hasPrefix($0) }) else { continue }
             let input = runtime.appendingPathComponent(relative)
             guard (try fm.attributesOfItem(atPath: input.path))[.type] as? FileAttributeType == .typeRegular else { continue }
             let data = try Data(contentsOf: input)
@@ -91,12 +94,14 @@ package final class DeviceLibrary {
     package func save(_ record: DeviceRecord) throws { try store.save(record) }
     package func storage(_ device: DeviceRecord) -> Int64 { store.storage(device) }
     @discardableResult package func command(_ name: String, _ arguments: [String], environment: [String: String] = [:], output: ((String) -> Void)? = nil) throws -> String {
-        try store.command(name, arguments, environment: environment, output: output)
+        try RuntimeDependencies.requireIntact()
+        return try store.command(name, arguments, environment: environment, output: output)
     }
     package func paths(_ device: DeviceRecord) throws -> ProjectPaths {
         try ConfigLoader.paths(root: location(device.id), version: device.version)
     }
     private func requireStopped(_ device: DeviceRecord) throws {
+        try RuntimeDependencies.requireIntact()
         try store.requireStopped(device) {
             let p = try paths(device)
             return [p.disk, p.devDisk]
@@ -135,6 +140,8 @@ package final class DeviceLibrary {
             try fm.createSymbolicLink(at: p.base, withDestinationURL: source.base)
             let romDirectory = p.vgaROM.deletingLastPathComponent()
             try privateDirectory(romDirectory)
+            // The new device folder is this operation's own: anything at the ROM's place is replaced.
+            if (try? fm.attributesOfItem(atPath: p.vgaROM.path)) != nil { try fm.removeItem(at: p.vgaROM) }
             try fm.copyItem(at: source.vgaROM, to: p.vgaROM)
             try command("qemu-img", ["create", "-f", "qcow2", "-F", "qcow2", "-b", source.devDisk.path, p.devDisk.path])
             try command("qemu-img", ["create", "-f", "qcow2", "-F", "qcow2", "-b", source.base.path, p.disk.path])
@@ -174,7 +181,30 @@ package final class DeviceLibrary {
 
     // MARK: - Templates
 
-    package func prepareArchive(_ archive: URL, version: String) throws {
+    /// How an archive reached the app, as its provenance record says it.
+    package enum ArchiveSource: String {
+        /// Fetched from the profile's link by the app's own downloader in this run.
+        case downloaded
+        /// A file already in the images folder, kept by an earlier download or import.
+        case existing = "existing file"
+        /// Chosen by the person with Import SDK Archive….
+        case imported = "manual import"
+    }
+
+    /// What is written beside a prepared template: where its archive came from.
+    package static func provenance(version: String, sha256: String, source: ArchiveSource, profileURL: String?) -> [String: Any] {
+        var record: [String: Any] = ["kind": "verified-sdk-archive", "version": version, "sha256": sha256, "preparedAt": ISO8601DateFormatter().string(from: Date())]
+        record["acquired"] = source.rawValue
+        if source == .downloaded, let address = profileURL {
+            record["host"] = URL(string: address)?.host ?? ""
+            record["profileURL"] = address
+        } else {
+            record["profileURL"] = source == .imported ? "manual import" : "not recorded"
+        }
+        return record
+    }
+
+    package func prepareArchive(_ archive: URL, version: String, source: ArchiveSource = .imported) throws {
         try store.beginMutation(); defer { store.endMutation() }
         let p = try ConfigLoader.paths(root: sources, version: version)
         let cfg = p.profile
@@ -200,7 +230,7 @@ package final class DeviceLibrary {
             try command("/bin/bash", [sources.appendingPathComponent("scripts/make-devshell-image.sh").path, p.devDisk.path], environment: ["WEBOS_VERSION": version])
             try fm.setAttributes([.posixPermissions: 0o400], ofItemAtPath: p.devDisk.path)
         }
-        let provenance: [String: Any] = ["kind": "verified-sdk-archive", "version": version, "sha256": digest, "profileURL": cfg.ova_url ?? "manual import", "preparedAt": ISO8601DateFormatter().string(from: Date())]
+        let provenance = Self.provenance(version: version, sha256: digest, source: source, profileURL: cfg.ova_url)
         try JSONSerialization.data(withJSONObject: provenance, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: p.devDisk.path + ".provenance.json"), options: .atomic)
     }
 
@@ -212,7 +242,7 @@ package final class DeviceLibrary {
         for version in config.versions.keys.sorted() {
             let old = try ConfigLoader.paths(root: original, version: version)
             guard fileExists(old.devDisk) || fileExists(old.disk) else { continue }
-            if let value = try? String(contentsOf: old.pidFile), let pid = Int32(value.trimmingCharacters(in: .whitespacesAndNewlines)), kill(pid, 0) == 0 {
+            if RunningMachine.running(pidFile: old.pidFile) != nil {
                 throw RuntimeError(message: "Stop the existing webOS \(version) device before importing it.")
             }
             let shared = try ConfigLoader.paths(root: sources, version: version)

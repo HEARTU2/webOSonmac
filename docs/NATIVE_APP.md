@@ -6,10 +6,30 @@ the guest is the same QEMU system image, Luna and applications.
 
 ## Build and run
 
+A released app carries its own tools and needs nothing installed. This section is
+for building it from a checkout (developers).
+
 ```sh
 ./scripts/build-app.sh
 open "app/build/WebOS Emulator.app"
 ```
+
+Built like this, the app uses QEMU, Python and e2fsprogs installed on your Mac
+(`brew install qemu python e2fsprogs lld`), the same as `./webos` does from a
+checkout. To make an app that carries its tools, as a release does:
+
+```sh
+scripts/tools/fetch.py SOURCES               # downloads and checks the pinned source archives
+scripts/tools/build.sh SOURCES WORK PREFIX   # builds QEMU and the rest (needs meson, ninja, pkg-config)
+WEBOS_TOOLS=PREFIX ./scripts/build-app.sh    # bundles them with their licence texts
+```
+
+The bundle then holds the tools in `Contents/Resources/Tools` and the licence texts
+in `Contents/Resources/Licences`; `scripts/audit-artifact.py` and
+`tests/distribution.py` check that every carried file has a listed component and
+licence. The app uses its own tools first; a tools or firmware folder chosen in
+New Device → **Dependencies…** overrides them, and **Use Built-in Tools** returns
+to them.
 
 Install for the current user (optional):
 
@@ -40,7 +60,7 @@ open a window. `--resume NAME` starts from a QEMU internal snapshot and reports
 |---|---|---|
 | `app/Sources/Core` | machine session and snapshots, device store, sockets, private IPC, control and display protocols, key names | system frameworks only |
 | `app/Sources/WebOS` | webOS profiles, image setup and device layout, launch command, touch, developer shell | Core |
-| `app/Sources/App` | windows, menus, setup assistant | Core, WebOS |
+| `app/Sources/App` | windows, menus, setup assistant, welcome and tour | Core, WebOS |
 | `tests/SelfTest` | live and device-library self-tests | Core, WebOS |
 
 `scripts/build-app.sh` compiles the app folders as one module and produces the
@@ -54,6 +74,10 @@ machine with a recording; run it before and after restructuring.
 
 | Feature | Implementation |
 |---|---|
+| Image download | New Device → **Download Images…**: a notice naming each host, size and that no rights come with the files; progress, Cancel (keeps the partial file), resume, retries, HTTPS only, SHA-256 checked before use; failure offers Retry or Import SDK Archive…; **Delete Downloaded Files…** removes only the archives in `images/original` |
+| Bundled tools | QEMU, `qemu-img`, `debugfs`, `e2fsck`, Python and their libraries and firmware inside the app, used before anything installed on the Mac; damage is reported as "Reinstall the app: <file> is missing from it." |
+| Welcome and tour | Shown at the first launch with no devices, and under **Help → Welcome**. **Guide me**: version, image (download or import), create and start the device, then a tour of the real window. **I know my way around**: the main window with every control labelled. Skippable and keyboard operable, with VoiceOver labels (not yet tried with VoiceOver itself). Someone upgrading with devices already is offered the tour once. `--welcome` on the command line forces it (for testing) |
+| Advanced section | In the main window, closed by default and remembered (open from the start if the developer shell was already on): developer shell, port forwards, named snapshots and the developer console. Menu commands work whether it is open or not |
 | Device selection | `configs/versions.json` profiles (1.4.5 / 2.2.4 / 3.0.5) |
 | Start / stop / restart / reset | direct QEMU child process; QMP `system_powerdown`, `quit`, `system_reset` |
 | Integrated display | built-in RFB 3.8 client over a private Unix socket; raw + CopyRect + DesktopSize encodings |
@@ -66,10 +90,12 @@ machine with a recording; run it before and after restructuring.
 | Quick resume | **Quick Save** stores `quickresume`; **Quick Resume** relaunches with `-loadvm` (0.4–3.5 s vs ~50 s cold) |
 | Device frame | optional generic bezel; bezel-free is the default |
 | Install / DMG | `scripts/install-app.sh` (per-user, idempotent) and `scripts/make-dmg.sh` (unsigned local) |
-| Developer console | commands over the guest developer shell |
-| Configurable network access | Host forwards and offline-mode `restrict=on`; forwarded TCP ports are loopback-only; apply after restart |
-| Developer access | Root shell disabled by default; explicitly opt-in; console/IPK install unavailable without it |
-| Preferences | Native Preferences sheet for developer access, legacy forwards and display scaling |
+| Developer console | commands over the guest developer shell (in Advanced) |
+| Configurable network access | An SSH forward and, separately, developer ports (both off by default) and offline-mode `restrict=on`; forwarded TCP ports are loopback-only; apply after restart |
+| Developer access | Root shell disabled by default; explicitly opt-in; console/IPK install unavailable without it. Dropping a package with the shell off asks to turn it on and restart (see K-35) |
+| Preferences | Native Preferences sheet for developer access, legacy forwards, display scaling and the update check |
+| Update check | At launch, the first one included (unless switched off, or in a command-line/test run) one background request lists GitHub releases; a newer one shows a dismissible banner (**View release**, **Skip this version**). App menu → **Check for Updates…** always asks and reports every outcome. Nothing is downloaded or installed; see `SECURITY.md` |
+| Errors | Say what happened and what to do; **Copy Details** puts the message and the app version on the clipboard |
 | Touch overlay | built from the base image when missing; an existing one is never replaced |
 | Gesture area (phone) | tap = Home/cards, swipe right = back (Esc) |
 
@@ -118,10 +144,14 @@ enabled.
 
 ## Current limitations
 
-* Host audio: the app requests CoreAudio, but QEMU 11.1.3 fails to initialize
-  AC'97 voices with “no host audio driver” outside the app as well (K-10).
-* QEMU, Python and e2fsprogs are external tools that you install; the app does
-  not bundle them.
+* Host audio: the app requests CoreAudio. With Homebrew's QEMU 11.1.3 build it was
+  blocked (AC'97 voices failed with “no host audio driver”, outside the app as
+  well); with the QEMU the app carries it is unverified (K-10, K-34).
+* A build from a checkout without `WEBOS_TOOLS` does not carry the tools and needs
+  QEMU, Python and e2fsprogs installed; a release carries them.
+* A quick-resume state records the emulator that saved it. A state made by 0.1.0
+  (Homebrew's QEMU) cannot be restored by 0.2.0. The app says so; press Start to
+  boot the device normally, then save a new state.
 * Long press/reorder is not exposed by the 2.2.4 build (K-17).
 * The gesture area's back sends `Esc`; the SDK guest has no real gesture-area
   device, so per-app back semantics vary (K-19).
@@ -131,3 +161,4 @@ enabled.
   the dev overlay discards it; use Quick Save again.
 * The app is not notarized (see [opening the app](OPENING.md)), and its
   first-run download and setup have not been tested on a fresh user account.
+* The suites are run together, one at a time, by `tests/all.sh`.

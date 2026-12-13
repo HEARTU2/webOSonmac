@@ -18,6 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         buildMenu(for: c)
         c.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
+        // For testing: show the welcome window whatever has been seen before.
+        if CommandLine.arguments.contains("--welcome") { c.forceWelcome = true }
         if CommandLine.arguments.contains("--auto-start") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { c.startEmulator() }
         }
@@ -71,57 +73,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        ImageDownloader.stopAll()
         controller?.emulatorStop()
     }
 
     private func buildMenu(for c: MainWindowController) {
-        let main = NSMenu()
-
-        let appItem = NSMenuItem()
-        main.addItem(appItem)
-        let app = NSMenu()
-        app.addItem(withTitle: "About Classic webOS", action: #selector(MainWindowController.showAbout), keyEquivalent: "")
-        app.addItem(withTitle: "New Device…", action: #selector(MainWindowController.showSetup), keyEquivalent: "n")
-        app.addItem(withTitle: "Device Library…", action: #selector(MainWindowController.manageDevices), keyEquivalent: "l")
-        let prefs = app.addItem(withTitle: "Preferences…", action: #selector(MainWindowController.showPreferences), keyEquivalent: ",")
-        prefs.target = c
-        app.addItem(.separator())
-        let quit = app.addItem(withTitle: "Quit Classic webOS", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        quit.target = NSApp
-        appItem.submenu = app
-        for item in app.items { if item.target == nil { item.target = c } }
-
-        main.addItem(makeEditMenuItem())
-
-        let deviceItem = NSMenuItem()
-        main.addItem(deviceItem)
-        let device = NSMenu(title: "Device")
-        device.addItem(withTitle: "Start", action: #selector(MainWindowController.startEmulator), keyEquivalent: "\r")
-        device.addItem(withTitle: "Stop", action: #selector(MainWindowController.stopEmulator), keyEquivalent: ".")
-        device.addItem(withTitle: "Restart", action: #selector(MainWindowController.restartEmulator), keyEquivalent: "r")
-        device.addItem(withTitle: "Reset Guest", action: #selector(MainWindowController.resetEmulator), keyEquivalent: "R")
-        device.addItem(.separator())
-        device.addItem(withTitle: "Screenshot…", action: #selector(MainWindowController.takeScreenshot), keyEquivalent: "s")
-        device.addItem(withTitle: "Fullscreen", action: #selector(MainWindowController.toggleFullscreen), keyEquivalent: "f")
-        device.addItem(.separator())
-        device.addItem(withTitle: "Save Snapshot", action: #selector(MainWindowController.saveSnapshot), keyEquivalent: "S")
-        device.addItem(withTitle: "Restore Snapshot", action: #selector(MainWindowController.restoreSnapshot), keyEquivalent: "L")
-        device.addItem(.separator())
-        let qs = device.addItem(withTitle: "Quick Save State", action: #selector(MainWindowController.quickSave), keyEquivalent: "S")
-        qs.keyEquivalentModifierMask = [.command, .option]
-        let qr = device.addItem(withTitle: "Quick Resume", action: #selector(MainWindowController.quickResume), keyEquivalent: "R")
-        qr.keyEquivalentModifierMask = [.command, .option]
-        deviceItem.submenu = device
-        for item in device.items where item.target == nil { item.target = c }
-
-        let helpItem = NSMenuItem()
-        main.addItem(helpItem)
-        let help = NSMenu(title: "Help")
-        help.addItem(withTitle: "Classic webOS Help", action: #selector(MainWindowController.showAbout), keyEquivalent: "?")
-        helpItem.submenu = help
-        for item in help.items where item.target == nil { item.target = c }
-
-        NSApp.mainMenu = main
+        NSApp.mainMenu = makeMainMenu(for: c)
     }
 }
 

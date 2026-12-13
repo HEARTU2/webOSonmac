@@ -1,0 +1,400 @@
+[
+  {
+    "name": "qemu",
+    "version": "11.1.3",
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "licence": "GPL-2.0-only",
+    "files": ["bin/qemu-system-i386", "bin/qemu-img", "share/qemu/keymaps/*"],
+    "licence_files": [
+      {"member": "qemu-11.1.3/LICENSE",
+       "sha256": "139c64b7a9ae62858ff969aae622ecfcf4f1519655bd92d2e70a1a2fb615690e"},
+      {"member": "qemu-11.1.3/COPYING",
+       "sha256": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28"},
+      {"member": "qemu-11.1.3/COPYING.LIB",
+       "sha256": "31c90ce76b6f5aab90a205851e71d5c27e31c0aa3d7017a4383b98a6fe3f1faa"},
+      {"member": "qemu-11.1.3/subprojects/berkeley-softfloat-3/COPYING.txt",
+       "sha256": "145ea96b4a4a04a1a7738d2a2bf9e830f861971e69606187b018d9e8fc0b95c7"},
+      {"member": "qemu-11.1.3/subprojects/keycodemapdb/LICENSE.BSD",
+       "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"},
+      {"member": "qemu-11.1.3/subprojects/keycodemapdb/LICENSE.GPL2",
+       "sha256": "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6"},
+      {"notices": "collected-notices.txt", "build": "qemu",
+       "sha256": "1a54330a6d65e8887b2acb97d42d64f68f45695d3d5e6cc7de7e0d8997a05eaa"}
+    ]
+  },
+  {
+    "name": "seabios",
+    "version": "1.17.0",
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "licence": "LGPL-3.0-only AND BSD-3-Clause AND MIT",
+    "files": ["share/qemu/bios-256k.bin"],
+    "licence_files": [
+      {"member": "qemu-11.1.3/roms/seabios/COPYING",
+       "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"},
+      {"member": "qemu-11.1.3/roms/seabios/COPYING.LESSER",
+       "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"},
+      {"member": "qemu-11.1.3/roms/seabios/src/jpeg.c", "lines": 33,
+       "sha256": "d5729f4cf6dc0c5497953bcb21c70a33d5318a078f55802006152ada4ed29234"},
+      {"member": "qemu-11.1.3/roms/seabios/src/sha256.c", "lines": 11,
+       "sha256": "ceea3c3d3cd43fa698478808705da14fa6aced367109be2f9b404a9f5b6b318b"},
+      {"member": "qemu-11.1.3/roms/seabios/src/sha512.c", "lines": 11,
+       "sha256": "2989af2787a6063388ab13c7b349d98cc2b2b560d1e0c81abe6cc90e50451f00"},
+      {"member": "qemu-11.1.3/roms/seabios/src/fw/lzmadecode.c", "lines": 20,
+       "sha256": "77c8900e38da39d45a420783fadadf6f3ce5e0e4d194c951f83325ed47ca5f05"},
+      {"member": "qemu-11.1.3/roms/seabios/src/std/multiboot.h", "lines": 20,
+       "sha256": "37db882ccce009fbf0567c9394589a8e59bc33430fee5102996136d6fd31f6d6"},
+      {
+        "notices": "collected-notices.txt",
+        "folders": ["roms/seabios/src"],
+        "sha256": "a07b6ce159ee812f341492db8356ab92ad6680227b3ca650222f288a35be86a3"
+      }
+    ]
+  },
+  {
+    "name": "seavgabios",
+    "version": "1.17.0",
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "licence": "LGPL-3.0-only",
+    "files": ["share/qemu/vgabios-stdvga.bin"],
+    "licence_files": [
+      {"member": "qemu-11.1.3/roms/seabios/COPYING",
+       "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"},
+      {"member": "qemu-11.1.3/roms/seabios/COPYING.LESSER",
+       "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"},
+      {
+        "notices": "collected-notices.txt",
+        "folders": ["roms/seabios/vgasrc", "roms/seabios/src"],
+        "sha256": "33edc392fa99907d5ab1b0a39c70aeaa2070c1f8b7525eb7345ae3cec476e90d"
+      }
+    ]
+  },
+  {
+    "name": "ipxe-e1000",
+    "version": "snapshot in QEMU 11.1.3",
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "licence": "GPL-2.0-or-later",
+    "files": ["share/qemu/efi-e1000.rom"],
+    "licence_files": [
+      {"member": "qemu-11.1.3/roms/ipxe/COPYING",
+       "sha256": "275c34960cfe7bb213df43bc00b0079dd1b9ebc2f3b8d6acff269cb217db938c"},
+      {"member": "qemu-11.1.3/roms/ipxe/COPYING.GPLv2",
+       "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"},
+      {"member": "qemu-11.1.3/roms/ipxe/COPYING.UBDL",
+       "sha256": "5be9d2f0268908f2eeb87578d9b730caf6f7b36bdc7a520b1a176f9ac0bf1db8"},
+      {"member": "qemu-11.1.3/roms/ipxe/src/include/ipxe/efi/LICENCE",
+       "sha256": "d7bae59226b12771323c14c7bca55e39c083aa85b1262b6ad8e34ff0f80b9cfd"},
+      {
+        "notices": "collected-notices.txt",
+        "folders": [
+          "roms/ipxe/src",
+          "roms/ipxe/src/drivers/net/efi",
+          "roms/ipxe/src/drivers/net/intel.c",
+          "roms/ipxe/src/drivers/net/intel.h"
+        ],
+        "except": ["roms/ipxe/src/drivers/net", "roms/ipxe/src/drivers/infiniband"],
+        "sha256": "45b74b273b4e20980ada3de15467d9e6b74124d76dca81996e86bc28674b4f6b"
+      }
+    ]
+  },
+  {
+    "name": "ipxe-pcnet",
+    "version": "snapshot in QEMU 11.1.3",
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "licence": "GPL-2.0-only",
+    "files": ["share/qemu/efi-pcnet.rom"],
+    "licence_files": [
+      {"member": "qemu-11.1.3/roms/ipxe/COPYING",
+       "sha256": "275c34960cfe7bb213df43bc00b0079dd1b9ebc2f3b8d6acff269cb217db938c"},
+      {"member": "qemu-11.1.3/roms/ipxe/COPYING.GPLv2",
+       "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"},
+      {"member": "qemu-11.1.3/roms/ipxe/COPYING.UBDL",
+       "sha256": "5be9d2f0268908f2eeb87578d9b730caf6f7b36bdc7a520b1a176f9ac0bf1db8"},
+      {"member": "qemu-11.1.3/roms/ipxe/src/include/ipxe/efi/LICENCE",
+       "sha256": "d7bae59226b12771323c14c7bca55e39c083aa85b1262b6ad8e34ff0f80b9cfd"},
+      {"member": "qemu-11.1.3/roms/ipxe/src/include/mii.h", "lines": 14,
+       "sha256": "97d7e8e1b884b2feb7b71b7d64196fdd97346fe7e68cbe27a4cdc13594719c07"},
+      {
+        "notices": "collected-notices.txt",
+        "folders": [
+          "roms/ipxe/src",
+          "roms/ipxe/src/drivers/net/efi",
+          "roms/ipxe/src/drivers/net/pcnet32.c",
+          "roms/ipxe/src/drivers/net/pcnet32.h"
+        ],
+        "except": ["roms/ipxe/src/drivers/net", "roms/ipxe/src/drivers/infiniband"],
+        "sha256": "a94503e0981ba7dfef0cfa6f2687254300b0271147268d557c45af907381de5e"
+      }
+    ]
+  },
+  {
+    "name": "kvmvapic",
+    "version": "11.1.3",
+    "url": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+    "sha256": "5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22",
+    "licence": "GPL-2.0-or-later",
+    "files": ["share/qemu/kvmvapic.bin"],
+    "licence_files": [
+      {"member": "qemu-11.1.3/pc-bios/optionrom/kvmvapic.S", "lines": 11,
+       "sha256": "80876f29b28cdc5c6ba1306036cab38f91fb6fb8a6b59c6d059994531208fa77"},
+      {"member": "qemu-11.1.3/COPYING",
+       "sha256": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28"},
+      {
+        "notices": "collected-notices.txt",
+        "folders": ["pc-bios/optionrom/kvmvapic.S", "pc-bios/optionrom/optionrom.h"],
+        "sha256": "bef08c6b4e5e3b374eaededfd7e7e67ec20c17edcb0b0ce2ae77f00555e2e4a4"
+      }
+    ]
+  },
+  {
+    "name": "e2fsprogs",
+    "version": "1.47.4",
+    "url": "https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz",
+    "sha256": "2cec05f39c20ee621f14926195664e66e6017190ac8e4bbdb16d86082e43c5da",
+    "licence": "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.0-only AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib",
+    "files": ["bin/debugfs", "bin/e2fsck"],
+    "licence_files": [
+      {"member": "e2fsprogs-1.47.4/NOTICE",
+       "sha256": "5da5ef153e559c1d990d4c3eedbedd4442db892d37eae1f35fff069de8ec9020"},
+      {"member": "e2fsprogs-1.47.4/lib/uuid/COPYING",
+       "sha256": "9b718a9460fed5952466421235bc79eb49d4e9eacc920d7a9dd6285ab8fd6c6d"},
+      {"member": "e2fsprogs-1.47.4/lib/ss/mit-sipb-copyright.h",
+       "sha256": "032989b508f1a72ebee5b3417e55d06d473f9ee203e45ab11864a7e49cdec63d"},
+      {"member": "e2fsprogs-1.47.4/lib/et/com_err.c", "lines": 12,
+       "sha256": "b1833a929ac746be3daf049ad7b83ac7b60de7427651d55d726100ef39ea81bc"},
+      {"member": "e2fsprogs-1.47.4/lib/support/dict.c", "lines": 20,
+       "sha256": "e9fe1bc70147bf6ac14ca86aafe5b5c137570c80144303f3719127fcbe14bfdd"},
+      {"notices": "collected-notices.txt", "build": "e2fsprogs",
+       "sha256": "76cac6f2513a8e844ac61080c750b5d5cecce484a28603e19ab8971f22c1cbed"}
+    ]
+  },
+  {
+    "name": "glib",
+    "version": "2.90.2",
+    "url": "https://download.gnome.org/sources/glib/2.90/glib-2.90.2.tar.xz",
+    "sha256": "edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd",
+    "licence": "LGPL-2.1-or-later",
+    "files": ["lib/libglib-2.0*.dylib"],
+    "licence_files": [
+      {"member": "glib-2.90.2/LICENSES/LGPL-2.1-or-later.txt",
+       "sha256": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb"},
+      {"notices": "collected-notices.txt", "build": "glib",
+       "sha256": "d421ae49222171f319a9d5855abe41fc8ceae66857ce7714911bda78a2efe96b"}
+    ]
+  },
+  {
+    "name": "pcre2",
+    "version": "10.49",
+    "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2",
+    "sha256": "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384",
+    "licence": "BSD-3-Clause WITH PCRE2-exception",
+    "files": ["lib/libpcre2-8*.dylib"],
+    "licence_files": [
+      {"member": "pcre2-10.49/LICENCE.md",
+       "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"},
+      {"member": "pcre2-10.49/COPYING",
+       "sha256": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507"},
+      {"notices": "collected-notices.txt", "build": "pcre2",
+       "sha256": "03f368261aeb125898bb8cb5879c20068edc8195cab319a3356cd84bd323c5ce"}
+    ]
+  },
+  {
+    "name": "gettext",
+    "version": "1.0",
+    "url": "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.gz",
+    "sha256": "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a",
+    "licence": "LGPL-2.1-or-later",
+    "files": ["lib/libintl*.dylib"],
+    "licence_files": [
+      {"member": "gettext-1.0/gettext-runtime/COPYING",
+       "sha256": "7ef2cdfe58e0c0460657b6598b49af29d4e03c1e41cbaf0e1da1eb8ad74b95d0"},
+      {"member": "gettext-1.0/gettext-runtime/intl/COPYING.LIB",
+       "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"},
+      {"notices": "collected-notices.txt", "build": "gettext",
+       "sha256": "7106a9aec6fab7865376f1701dc53f911a76c3685bab402963b0190ff03ba8ee"}
+    ]
+  },
+  {
+    "name": "pixman",
+    "version": "0.46.4",
+    "url": "https://cairographics.org/releases/pixman-0.46.4.tar.gz",
+    "sha256": "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c",
+    "licence": "MIT",
+    "files": ["lib/libpixman-1*.dylib"],
+    "licence_files": [
+      {"member": "pixman-0.46.4/COPYING",
+       "sha256": "fac9270f0987b96ff4533fca3548c633e02083cbba4a0172a3b149b2e4019793"},
+      {"notices": "collected-notices.txt", "build": "pixman",
+       "sha256": "e2259f576c9ec6b38cf0db300446de1e73acd5a491ec2579fa349b1b4e464f20"}
+    ]
+  },
+  {
+    "name": "libslirp",
+    "version": "4.9.7",
+    "url": "https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.7/libslirp-v4.9.7.tar.gz",
+    "sha256": "d2567fa06a6357c7755d61c67293b2c0bf069b3f2173bde6b76cf768529a1938",
+    "licence": "BSD-3-Clause AND MIT",
+    "files": ["lib/libslirp*.dylib"],
+    "licence_files": [
+      {"member": "libslirp-v4.9.7/LICENSE",
+       "sha256": "51f17bd7051622101fd3ce477ba3eca5e8f0705a523f3426dfbbddf9973a80bd"},
+      {"member": "libslirp-v4.9.7/COPYRIGHT",
+       "sha256": "5e81ad3841c9073bee91f65c8c74fdc4b67d1f6742cd35fbd22039bb1e920818"},
+      {"member": "libslirp-v4.9.7/src/arp_table.c", "lines": 24,
+       "sha256": "7e713152f5224a2a3a158ece42f6731e45338773b64d21122b03ba78becc62fb"},
+      {"member": "libslirp-v4.9.7/src/bootp.c", "lines": 24,
+       "sha256": "5033dc1a467e999ed2e30cff740b44e79d2039c1f197115d4ec6b02ea0607e6d"},
+      {"member": "libslirp-v4.9.7/src/dnssearch.c", "lines": 24,
+       "sha256": "76252ea579b72c7f00e9dec6ae8e35dd7a57e09fcb2eedc1f8badfba12fc9083"},
+      {"member": "libslirp-v4.9.7/src/slirp.c", "lines": 24,
+       "sha256": "022f9506a82d120376fcca2a9152afddce54e3f379669d46c07dc91d766ced6b"},
+      {"member": "libslirp-v4.9.7/src/state.c", "lines": 24,
+       "sha256": "52e6c74afef62775fb817beccadeccfb1992188dce77343586d855437346a906"},
+      {"member": "libslirp-v4.9.7/src/stream.c", "lines": 24,
+       "sha256": "68ab09e394e75405bba3b582edf2bda71e372cfef44b4c63a33bf51bce230b08"},
+      {"member": "libslirp-v4.9.7/src/tftp.c", "lines": 24,
+       "sha256": "9e471d854019e4f06b3dde102a3cbc1b08357eaa56a4694754208b9712477131"},
+      {"member": "libslirp-v4.9.7/src/util.c", "lines": 28,
+       "sha256": "738d8d992c2f7c6f43e8f25f2e12a3ffec096f44b0dbdea085ccfd4be7653a43"},
+      {"notices": "collected-notices.txt", "build": "libslirp",
+       "sha256": "91aaaf566b71f5bb7b7fde5318c08bc5bdee83f0dc8be9c2dafbe454576eeacc"}
+    ]
+  },
+  {
+    "name": "python",
+    "version": "3.12.16+20261124",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.12.16%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
+    "sha256": "9d6d9d0d85feda3f9cb4eb3e048f0fed21ed280feda087927eaa4fbc7124826f",
+    "licence": "PSF-2.0",
+    "files": ["python/**"],
+    "unpacked": {
+      "files": 605,
+      "sha256": "40d88e6e711f51aec8b1feec6508c782fa6a724ce5d3a7e57cb5a6c71fc68cfd"
+    },
+    "source": [
+      {
+        "url": "https://www.python.org/ftp/python/3.12.16/Python-3.12.16.tar.xz",
+        "sha256": "b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+        "licence_files": [
+          {"member": "Python-3.12.16/LICENSE",
+           "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"},
+          {"member": "Python-3.12.16/Doc/license.rst",
+           "sha256": "341832873fd316a37927e79385093fbbfd40a467428480835fe435a80cadf4e5"},
+          {"member": "Python-3.12.16/Modules/_hacl/Hacl_Hash_SHA3.c", "lines": 23,
+           "sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c"}
+        ]
+      },
+      {
+        "file": "python-build-standalone-20261124.tar.gz",
+        "url": "https://github.com/astral-sh/python-build-standalone/archive/refs/tags/20261124.tar.gz",
+        "sha256": "681b8cbee298230348ff774c20dab36e6d849c8974be0bda5c3df8677bf52488",
+        "licence_files": [
+          {"member": "python-build-standalone-20261124/LICENSE",
+           "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"}
+        ]
+      }
+    ],
+    "includes": [
+      {
+        "name": "openssl",
+        "version": "3.5.9",
+        "licence": "Apache-2.0",
+        "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz",
+        "sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+        "licence_files": [
+          {"member": "openssl-3.5.9/LICENSE.txt",
+           "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"}
+        ]
+      },
+      {
+        "name": "sqlite",
+        "version": "3.54.1",
+        "licence": "blessing",
+        "url": "https://www.sqlite.org/2026/sqlite-autoconf-3540100.tar.gz",
+        "sha256": "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e",
+        "licence_files": [
+          {"member": "sqlite-autoconf-3540100/sqlite3.h", "lines": 32,
+           "sha256": "85806d613cfda5901f848b3b5b4b04396c8c64e89c97c0af3706c42b0c44bb47"}
+        ]
+      },
+      {
+        "name": "libffi",
+        "version": "3.8.1",
+        "licence": "MIT",
+        "url": "https://github.com/libffi/libffi/releases/download/v3.8.1/libffi-3.8.1.tar.gz",
+        "sha256": "81e879c094cc5ec3186c48510c6385ac6b3e866192e8bc71a35245703757ee40",
+        "licence_files": [
+          {"member": "libffi-3.8.1/LICENSE",
+           "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"}
+        ]
+      },
+      {
+        "name": "xz",
+        "version": "5.8.4",
+        "licence": "0BSD",
+        "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.gz",
+        "sha256": "0014c7886930454fe8bd4228665b51af55eeae560ea135c9c4cd33f55b2591d9",
+        "licence_files": [
+          {"member": "xz-5.8.4/COPYING",
+           "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"},
+          {"member": "xz-5.8.4/COPYING.0BSD",
+           "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"}
+        ]
+      },
+      {
+        "name": "bzip2",
+        "version": "1.0.8",
+        "licence": "bzip2-1.0.6",
+        "url": "https://astral-sh.github.io/mirror/files/bzip2-1.0.8.tar.gz",
+        "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+        "licence_files": [
+          {"member": "bzip2-1.0.8/LICENSE",
+           "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3"}
+        ]
+      },
+      {
+        "name": "expat",
+        "version": "2.11.0",
+        "licence": "MIT",
+        "url": "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
+        "sha256": "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa",
+        "licence_files": [
+          {"member": "expat-2.11.0/COPYING",
+           "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"}
+        ]
+      },
+      {
+        "name": "mpdecimal",
+        "version": "4.0.0",
+        "licence": "BSD-2-Clause",
+        "url": "https://astral-sh.github.io/mirror/files/mpdecimal-4.0.0.tar.gz",
+        "sha256": "942445c3245b22730fd41a67a7c5c231d11cb1b9936b9c0f76334fb7d0b4468c",
+        "licence_files": [
+          {"member": "mpdecimal-4.0.0/COPYRIGHT.txt",
+           "sha256": "2713324211652ce4a60e6e21e54f9dc3004299e591b0933a352f1a89c5fb53c2"}
+        ]
+      },
+      {
+        "name": "libuuid",
+        "version": "1.0.3",
+        "licence": "BSD-3-Clause",
+        "url": "https://sourceforge.net/projects/libuuid/files/libuuid-1.0.3.tar.gz",
+        "sha256": "46af3275291091009ad7f1b899de3d0cea0252737550e7919d17237997db5644",
+        "licence_files": [
+          {"member": "libuuid-1.0.3/COPYING",
+           "sha256": "18a4a3931b5b703202793f7ec14b07639dd6b502162049f66250aa6445032ae3"},
+          {"member": "libuuid-1.0.3/gen_uuid.c", "lines": 33,
+           "sha256": "cec46b50cb4759dce813452a14fd0450b9f1ff92e867ccb65f42aa8da201fc11"}
+        ]
+      }
+    ],
+    "upstream_text": {
+      "python/bin/python3": "5876b6b67134e32522aea8d9a17cd505dd2cbbdce657a508b09344c24c068be9",
+      "python/lib/python3.12/ntpath.py": "6c0d55ee892f98ef87b1ed3c50c9dfc7e267a98d2db47e08d3dc67529af56725"
+    }
+  }
+]

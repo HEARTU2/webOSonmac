@@ -19,6 +19,7 @@ from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 
 
 class BackendTests(unittest.TestCase):
@@ -104,6 +105,23 @@ class BackendTests(unittest.TestCase):
         self.assertIn(str(package / "share/qemu/vgabios-stdvga.bin"), result.stdout)
         self.assertEqual(len(list((checkout / "configs/vgabios").glob("*.bin"))), 3)
 
+    def test_the_machine_is_started_without_qemu_configuration_files(self):
+        # QEMU would otherwise read etc/qemu/qemu.conf beside itself.
+        cfg = self.cli["version_cfg"]("2.2.4")
+        self.cli["version_cfg"] = lambda _: cfg
+        self.cli["ROOT"] = str(self.root)
+        self.cli["STATE"] = str(self.root / "state")
+        self.cli["LOGS"] = str(self.root / "logs")
+        self.cli["IMAGES_WORK"] = str(self.root / "images/work")
+        rom = self.root / cfg["qemu"]["vga_rom"]; rom.parent.mkdir(parents=True)
+        rom.write_bytes(b"test ROM")
+        disk = self.root / "device.qcow2"; disk.touch()
+        iso = Path(self.cli["boot_iso_path"]("2.2.4", cfg)); iso.parent.mkdir(parents=True)
+        iso.touch()
+        cmd = self.cli["build_qemu_cmd"]("2.2.4", disk=str(disk))
+        self.addCleanup(shutil.rmtree, Path(self.cli["paths"]("2.2.4")["qmp"]).parent, True)
+        self.assertIn("-no-user-config", cmd)
+
     def test_zip_rejects_symlinks_and_absolute_paths(self):
         for name, mode in [("/outside", 0), ("../outside", 0), ("link", 0o120777)]:
             archive = self.root / "bad.zip"
@@ -149,6 +167,16 @@ class BackendTests(unittest.TestCase):
         net = cmd[cmd.index("-netdev") + 1]
         self.assertIn("hostfwd=tcp:127.0.0.1:5522-:22", net)
         self.assertNotRegex(net, r"hostfwd=tcp:[^,]*:232[34](,|$)")
+        # --host-forwards is SSH only; the developer ports are a separate choice.
+        self.assertEqual(net.count("hostfwd=tcp:"), 1)
+        both = self.cli["build_qemu_cmd"]("2.2.4", disk=str(disk), dev=True, host_forwards=True, debug_forwards=True)
+        both_net = both[both.index("-netdev") + 1]
+        for host in ("5522", "5511", "5512", "5858", "9991", "5580"):
+            self.assertIn(f"hostfwd=tcp:127.0.0.1:{host}-:", both_net)
+        only = self.cli["build_qemu_cmd"]("2.2.4", disk=str(disk), dev=True, debug_forwards=True)
+        self.assertNotIn(":5522-:22", only[only.index("-netdev") + 1])
+        none = self.cli["build_qemu_cmd"]("2.2.4", disk=str(disk), dev=True)
+        self.assertNotIn("hostfwd=tcp:", none[none.index("-netdev") + 1])
 
     def test_qmp_paths_match_native_hash_and_keep_legacy_fallback(self):
         self.cli["ROOT"] = str(self.root)
@@ -324,8 +352,9 @@ class BackendTests(unittest.TestCase):
     def setup_fixture(self):
         """Point `webos setup` at synthetic files; nothing real is read or run."""
         cfg = self.cli["load_config"]()["versions"]["2.2.4"]
-        self.cli["IMAGES_ORIGINAL"] = str(self.root / "original")
-        self.cli["IMAGES_WORK"] = str(self.root / "work")
+        self.cli["ROOT"] = str(self.root)
+        self.cli["IMAGES_ORIGINAL"] = str(self.root / "images" / "original")
+        self.cli["IMAGES_WORK"] = str(self.root / "images" / "work")
         self.cli["STATE"] = str(self.root / "state")
         self.cli["pid_of"] = lambda ver: None
         self.cli["ensure_vga_rom"] = lambda ver: None
@@ -337,15 +366,22 @@ class BackendTests(unittest.TestCase):
         self.cli["safe_extract"] = extract
         return cfg, self.cli["paths"]("2.2.4")
 
-    def run_setup(self):
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.cli["cmd_setup"](argparse.Namespace(version="2.2.4"))
+    def run_setup(self, yes=False):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                self.cli["cmd_setup"](argparse.Namespace(version="2.2.4", yes=yes))
+            finally:
+                self.setup_output = out.getvalue()
 
     def test_interrupted_setup_never_leaves_a_partial_disk_in_place(self):
         cfg, paths = self.setup_fixture()
         Path(paths["ova"]).parent.mkdir(parents=True)
         Path(paths["ova"]).write_bytes(b"archive")
         self.cli["sha256_file"] = lambda path: cfg["ova_sha256"]
+        import image_download
+        patcher = patch.object(image_download, "plan", return_value=[])  # archive counts as verified
+        patcher.start(); self.addCleanup(patcher.stop)
         for interrupted, disk in (("qemu-img", "base"), ("cp", "disk")):
             def run(command, **kwargs):
                 if command[0] == interrupted:
@@ -368,13 +404,58 @@ class BackendTests(unittest.TestCase):
 
     def test_download_is_verified_before_it_is_installed(self):
         cfg, paths = self.setup_fixture()
-        def retrieve(url, filename, reporthook=None):
-            Path(filename).write_bytes(b"corrupted download")
-        with patch("urllib.request.urlretrieve", side_effect=retrieve):
+        import image_download as dl
+
+        def fetch(item, report, **kwargs):
+            raise dl.DownloadError("mismatch", "The downloaded file is not the expected image.")
+        with patch.object(dl, "fetch", side_effect=fetch):
+            with self.assertRaises(SystemExit):
+                self.run_setup(yes=True)
+        self.assertFalse(os.path.exists(paths["ova"]), "unverified archive would block a retry")
+        self.assertEqual(os.listdir(self.root / "images" / "original"), [])
+
+    def test_setup_asks_before_downloading_and_stops_without_a_terminal(self):
+        cfg, paths = self.setup_fixture()
+        import image_download as dl
+        with patch.object(dl, "fetch") as fetch, patch.object(sys.stdin, "isatty", return_value=False):
             with self.assertRaises(SystemExit):
                 self.run_setup()
-        self.assertFalse(os.path.exists(paths["ova"]), "unverified archive would block a retry")
-        self.assertEqual(os.listdir(self.root / "original"), [])
+        fetch.assert_not_called()
+        self.assertIn("proprietary Palm/HP software hosted by third parties", self.setup_output)
+        self.assertIn("gives you no rights", self.setup_output)
+        self.assertIn("MiB from github.com", self.setup_output)
+        # a "no" answer downloads nothing either
+        with patch.object(dl, "fetch") as fetch, patch.object(sys.stdin, "isatty", return_value=True), \
+                patch("builtins.input", return_value="n"):
+            with self.assertRaises(SystemExit):
+                self.run_setup()
+        fetch.assert_not_called()
+
+    def test_setup_with_yes_fetches_then_sets_up_and_present_files_ask_nothing(self):
+        cfg, paths = self.setup_fixture()
+        import image_download as dl
+        self.cli["sha256_file"] = lambda path: cfg["ova_sha256"]
+        fetched = []
+
+        def fetch(item, report, **kwargs):
+            fetched.append(item.version)
+            item.path.parent.mkdir(parents=True, exist_ok=True)
+            item.path.write_bytes(b"archive")
+            return item.path
+
+        def complete(command, **kwargs):
+            Path(command[-1]).write_bytes(b"complete")
+            return argparse.Namespace(returncode=0)
+        with patch.object(dl, "fetch", side_effect=fetch), patch.object(subprocess, "run", side_effect=complete):
+            self.run_setup(yes=True)
+        self.assertEqual(fetched, ["2.2.4"])
+        self.assertTrue(os.path.exists(paths["disk"]))
+        # present and verified: nothing is asked and nothing is fetched
+        with patch.object(dl, "plan", return_value=[]), patch.object(dl, "fetch") as again, \
+                patch("builtins.input", side_effect=AssertionError("asked")), \
+                patch.object(subprocess, "run", side_effect=complete):
+            self.run_setup()
+        again.assert_not_called()
 
     def test_documents_contain_no_removal_commands(self):
         command = re.compile(r"^\s*(?:\$\s+)?(?:sudo\s+)?rm\s")
@@ -408,6 +489,129 @@ class ScriptSafetyTests(unittest.TestCase):
         scripts = [*(ROOT / "scripts").glob("*.sh"), *(ROOT / "tests").rglob("*.sh")]
         for script in scripts:
             self.assertNotRegex(script.read_text(), r'cd "\$\(mktemp', str(script.relative_to(ROOT)))
+
+
+class AppToolTests(unittest.TestCase):
+    """The preparation scripts of an app that carries its own tools. The app says so
+    with WEBOS_BUNDLED_TOOLS and puts the tools on PATH; nothing else installed may
+    stand in for them. Without it, a developer's installed tools are used."""
+
+    HOMEBREW_E2FS = "/opt/homebrew/opt/e2fsprogs/sbin"
+    SYSTEM = "/usr/bin:/bin:/usr/sbin:/sbin"
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="webos app tool test ")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.checkout = self.root / "runtime"
+        (self.checkout / "scripts").mkdir(parents=True)
+        self.tools = self.root / "Tools"
+        self.tools.mkdir()
+
+    def environment(self, bundled, path=SYSTEM, **extra):
+        kept = {name: value for name, value in os.environ.items()
+                if name not in ("QEMU_VGABIOS", "WEBOS_E2FS_BIN", "WEBOS_BUNDLED_TOOLS",
+                                "WEBOS_VERSION")}
+        if bundled:
+            kept["WEBOS_BUNDLED_TOOLS"] = str(self.tools)
+        return {**kept, "PATH": path, "PYTHONDONTWRITEBYTECODE": "1", **extra}
+
+    def script(self, name):
+        shutil.copy2(ROOT / "scripts" / name, self.checkout / "scripts" / name)
+        return self.checkout / "scripts" / name
+
+    def program(self, path, body):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#!/bin/sh\n" + body + "\n")
+        path.chmod(0o755)
+        return path
+
+    def guest_image_path(self, environment):
+        with patch.dict(os.environ, environment, clear=True):
+            module = runpy.run_path(str(ROOT / "scripts" / "guest_image.py"))
+            return module["env"]()["PATH"].split(":")
+
+    def test_guest_image_adds_no_installed_e2fsprogs_to_the_app_tools(self):
+        self.assertEqual(self.guest_image_path(self.environment(True)), self.SYSTEM.split(":"))
+
+    def test_guest_image_still_finds_homebrew_e2fsprogs_for_developers(self):
+        self.assertEqual(self.guest_image_path(self.environment(False)),
+                         [*self.SYSTEM.split(":"), self.HOMEBREW_E2FS])
+        chosen = self.environment(False, WEBOS_E2FS_BIN="/chosen")
+        self.assertEqual(self.guest_image_path(chosen)[0], "/chosen")
+
+    def overlay_build(self, bundled, helpers=True):
+        """Runs the overlay build up to its first guest edit, with a stand-in
+        python3 that notes the PATH each call was given."""
+        script = self.script("make-devshell-image.sh")
+        base = self.checkout / "images/work/webos224-base.qcow2"
+        base.parent.mkdir(parents=True, exist_ok=True)
+        base.write_bytes(b"stand-in disk")
+        if helpers:
+            self.program(self.checkout / "guest/build/touchinject", "exit 0")
+            (self.checkout / "guest/build/libwebos_touchshim.so").write_bytes(b"x")
+        self.program(self.checkout / "scripts/build-touchinject.sh",
+                     f": > '{self.root}/helpers built'\nexit 1")
+        calls = self.root / "calls"
+        self.program(self.root / "bin/python3",
+                     f"""printf '%s\\n' "$PATH" >> '{calls}'
+case "$1" in *guest_image.py) exit 7 ;; esac""")
+        result = subprocess.run(
+            ["/bin/bash", str(script), str(self.root / "out.qcow2")], capture_output=True,
+            text=True, env=self.environment(bundled, f"{self.root}/bin:{self.SYSTEM}"))
+        paths = calls.read_text().splitlines() if calls.exists() else []
+        return result, [path.split(":") for path in paths]
+
+    def test_overlay_build_adds_no_installed_e2fsprogs_to_the_app_tools(self):
+        result, paths = self.overlay_build(bundled=True)
+        self.assertEqual((result.returncode, len(paths)), (7, 2), result.stderr)
+        self.assertNotIn(self.HOMEBREW_E2FS, paths[-1])
+
+    def test_overlay_build_still_finds_homebrew_e2fsprogs_for_developers(self):
+        result, paths = self.overlay_build(bundled=False)
+        self.assertEqual((result.returncode, len(paths)), (7, 2), result.stderr)
+        self.assertIn(self.HOMEBREW_E2FS, paths[-1])
+
+    def test_an_app_never_builds_its_missing_guest_helpers(self):
+        # That would need compilers that are installed separately.
+        result, _ = self.overlay_build(bundled=True, helpers=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Reinstall the app", result.stderr)
+        self.assertFalse((self.root / "helpers built").exists())
+
+    def vgabios_build(self, bundled):
+        script = self.script("build-vgabios.sh")
+        self.script("patch-vgabios.py")
+        return subprocess.run(["/bin/bash", str(script)], capture_output=True, text=True,
+                              env=self.environment(bundled))
+
+    def test_vgabios_build_never_borrows_installed_firmware_for_the_app(self):
+        result = self.vgabios_build(bundled=True)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Reinstall the app: share/qemu/vgabios-stdvga.bin is missing", result.stderr)
+        self.assertFalse(list(self.checkout.glob("configs/vgabios/*.bin")))
+
+    def installed_firmware(self):
+        for prefix in ("/opt/homebrew", "/usr/local", "/usr"):
+            found = Path(prefix) / "share/qemu/vgabios-stdvga.bin"
+            if found.is_file():
+                return found
+        self.skipTest("no installed QEMU firmware")
+
+    def test_vgabios_build_uses_the_app_firmware(self):
+        source = self.installed_firmware()
+        carried = self.tools / "share/qemu/vgabios-stdvga.bin"
+        carried.parent.mkdir(parents=True)
+        shutil.copyfile(source, carried)
+        result = self.vgabios_build(bundled=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"source ROM: {carried};", result.stdout)
+
+    def test_vgabios_build_still_finds_installed_firmware_for_developers(self):
+        source = self.installed_firmware()
+        result = self.vgabios_build(bundled=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"source ROM: {source};", result.stdout)
 
 
 E2FS_BIN = Path("/opt/homebrew/opt/e2fsprogs/sbin")

@@ -27,6 +27,14 @@ if executable:
 PY
 )"
 fi
+if [ -z "$SRC" ] && [ -n "${WEBOS_BUNDLED_TOOLS:-}" ]; then
+  # An app that carries its tools never borrows installed firmware.
+  SRC="$WEBOS_BUNDLED_TOOLS/share/qemu/vgabios-stdvga.bin"
+  if [ ! -f "$SRC" ]; then
+    echo "error: Reinstall the app: share/qemu/vgabios-stdvga.bin is missing from it." >&2
+    exit 1
+  fi
+fi
 if [ -z "$SRC" ]; then
   for cand in \
     /opt/homebrew/share/qemu/vgabios-stdvga.bin \
