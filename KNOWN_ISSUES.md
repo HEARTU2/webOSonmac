@@ -354,3 +354,11 @@ Archive…** with the file downloaded another way.
 `SHA256SUMS.txt` is on the same release page as the files it lists, so it catches a
 damaged or mistyped download, not a release page that someone else controls.
 Release files are not signed, and the app is not notarized.
+
+## K-42 `webos doctor` does not run from the app's own copy
+
+The `webos` program inside the app (in `Contents/Resources/Runtime`) is the one the
+app starts devices with. Its `doctor` command calls `tests/doctor.sh`, which is a
+development check and is not part of the app, so it stops with a Python traceback
+(`FileNotFoundError`). Nothing in the app uses `doctor`. Run it from a checkout of
+the source instead.

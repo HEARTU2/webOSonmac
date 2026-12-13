@@ -54,7 +54,7 @@ it does not check for one.
 
 ### Known issues
 
-New known issues K-32 and later are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+New known issues K-32 and later (K-42 is the newest) are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## 0.1.0 documentation and disk image update (2026-11-30)
 
